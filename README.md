@@ -58,8 +58,8 @@ All permissions are enforced in Google Apps Script backend, not just hidden in t
 
 ```
 weekly-task-reporting-system/
+├── index.html (entry point at project root - redirects to dashboard if session exists, otherwise login)
 ├── frontend/
-│   ├── index.html (redirects to dashboard after login)
 │   ├── login.html
 │   ├── dashboard.html
 │   ├── tasks.html

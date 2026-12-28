@@ -15,7 +15,7 @@ function getAllUsers() {
   if (!ssId) return [];
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const usersSheet = ss.getSheetByName('USERS');
     const users = usersSheet.getDataRange().getValues();
 
@@ -47,7 +47,7 @@ function getUserByEmail(email) {
   if (!ssId) return null;
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const usersSheet = ss.getSheetByName('USERS');
     const users = usersSheet.getDataRange().getValues();
 
@@ -82,7 +82,7 @@ function createUser(userData) {
 
   try {
     const ssId = getSpreadsheetId();
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const usersSheet = ss.getSheetByName('USERS');
 
     // Generate unique user ID
@@ -134,7 +134,7 @@ function updateUser(userData) {
 
   try {
     const ssId = getSpreadsheetId();
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const usersSheet = ss.getSheetByName('USERS');
     const users = usersSheet.getDataRange().getValues();
 
@@ -184,7 +184,7 @@ function deactivateUser(email) {
 
   try {
     const ssId = getSpreadsheetId();
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const usersSheet = ss.getSheetByName('USERS');
     const users = usersSheet.getDataRange().getValues();
 

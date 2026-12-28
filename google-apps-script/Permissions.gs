@@ -72,7 +72,7 @@ function getEmployeeDepartment(employeeEmail) {
   if (!ssId) return '';
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const usersSheet = ss.getSheetByName('USERS');
     const users = usersSheet.getDataRange().getValues();
 
@@ -97,7 +97,7 @@ function getEmployeeManager(employeeEmail) {
   if (!ssId) return '';
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const usersSheet = ss.getSheetByName('USERS');
     const users = usersSheet.getDataRange().getValues();
 
@@ -121,7 +121,7 @@ function getUserManager() {
   if (!ssId) return '';
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const usersSheet = ss.getSheetByName('USERS');
     const users = usersSheet.getDataRange().getValues();
     const userEmail = getCurrentUserEmail();
@@ -286,7 +286,7 @@ function getUsersByRole(role) {
   if (!ssId) return [];
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const usersSheet = ss.getSheetByName('USERS');
     const users = usersSheet.getDataRange().getValues();
 
@@ -320,7 +320,7 @@ function getEmployeesUnderManager(managerEmail) {
   if (!ssId) return [];
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const usersSheet = ss.getSheetByName('USERS');
     const users = usersSheet.getDataRange().getValues();
 

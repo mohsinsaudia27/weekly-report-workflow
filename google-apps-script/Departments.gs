@@ -15,7 +15,7 @@ function getAllDepartments() {
   if (!ssId) return [];
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const deptsSheet = ss.getSheetByName('DEPARTMENTS');
     const depts = deptsSheet.getDataRange().getValues();
 
@@ -46,7 +46,7 @@ function getDepartmentById(deptId) {
   if (!ssId) return null;
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const deptsSheet = ss.getSheetByName('DEPARTMENTS');
     const depts = deptsSheet.getDataRange().getValues();
 
@@ -78,7 +78,7 @@ function getDepartmentByName(deptName) {
   if (!ssId) return null;
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const deptsSheet = ss.getSheetByName('DEPARTMENTS');
     const depts = deptsSheet.getDataRange().getValues();
 
@@ -113,7 +113,7 @@ function createDepartment(deptData) {
 
   try {
     const ssId = getSpreadsheetId();
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const deptsSheet = ss.getSheetByName('DEPARTMENTS');
 
     // Generate unique department ID
@@ -153,7 +153,7 @@ function updateDepartment(deptData) {
 
   try {
     const ssId = getSpreadsheetId();
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const deptsSheet = ss.getSheetByName('DEPARTMENTS');
     const depts = deptsSheet.getDataRange().getValues();
 
@@ -200,7 +200,7 @@ function deactivateDepartment(deptId) {
 
   try {
     const ssId = getSpreadsheetId();
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const deptsSheet = ss.getSheetByName('DEPARTMENTS');
     const depts = deptsSheet.getDataRange().getValues();
 
@@ -250,7 +250,7 @@ function getDepartmentCompanyName(deptId) {
   if (!ssId) return '';
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const deptsSheet = ss.getSheetByName('DEPARTMENTS');
     const companiesSheet = ss.getSheetByName('COMPANIES');
     const depts = deptsSheet.getDataRange().getValues();

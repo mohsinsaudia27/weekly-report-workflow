@@ -34,11 +34,11 @@ const APP_SETTINGS = {
 function initializeApp() {
   try {
     // Get or create spreadsheet
-    let ss = SpreadApp.getActiveSpreadsheet();
+    let ss = SpreadsheetApp.getActiveSpreadsheet();
 
     if (!ss) {
       // Create new spreadsheet
-      ss = SpreadApp.create('Employee Weekly Task Reporting System');
+      ss = SpreadsheetApp.create('Employee Weekly Task Reporting System');
       Logger.log('Created new spreadsheet: ' + ss.getId());
     }
 

@@ -20,7 +20,7 @@
    }
 
    try {
-     const ss = SpreadApp.openByKey(ssId);
+     const ss = SpreadsheetApp.openByKey(ssId);
      const auditSheet = ss.getSheetByName('AUDIT_LOG');
 
      // Ensure headers exist
@@ -54,7 +54,7 @@
    if (!ssId) return [];
 
    try {
-     const ss = SpreadApp.openByKey(ssId);
+     const ss = SpreadsheetApp.openByKey(ssId);
      const auditSheet = ss.getSheetByName('AUDIT_LOG');
      const auditData = auditSheet.getDataRange().getValues();
 

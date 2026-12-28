@@ -15,7 +15,7 @@ function getAllTasks() {
   if (!ssId) return [];
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const tasksSheet = ss.getSheetByName('TASKS');
     const tasks = tasksSheet.getDataRange().getValues();
 
@@ -78,7 +78,7 @@ function createTask(taskData) {
 
   try {
     const ssId = getSpreadsheetId();
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const tasksSheet = ss.getSheetByName('TASKS');
 
     // Generate unique task ID
@@ -145,7 +145,7 @@ function updateTask(updateData) {
     const status = updateData.status;
 
     const ssId = getSpreadsheetId();
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const tasksSheet = ss.getSheetByName('TASKS');
     const tasks = tasksSheet.getDataRange().getValues();
 
@@ -201,7 +201,7 @@ function completeTask(updateData) {
     const status = updateData.status;
 
     const ssId = getSpreadsheetId();
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const tasksSheet = ss.getSheetByName('TASKS');
     const tasks = tasksSheet.getDataRange().getValues();
 

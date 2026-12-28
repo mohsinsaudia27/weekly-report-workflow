@@ -59,7 +59,7 @@ This guide provides exact steps to deploy the Employee Weekly Task Reporting Sys
 
 ## Step 6: Configure the Frontend Backend URL
 
-1. Open the frontend `index.html` file
+1. Open the root `index.html` file (entry point at project root)
 2. Find the `BACKEND_URL` constant in the JavaScript section
 3. Replace with your deployed Apps Script web app URL:
    ```javascript
@@ -92,9 +92,10 @@ This guide provides exact steps to deploy the Employee Weekly Task Reporting Sys
 2. Click **Settings** > **Pages** (in the left sidebar)
 3. Source: Select **Deploy from a branch**
 4. Branch: Select **main** (or master)
-5. Folder: Select /root
+5. Folder: Select / (root)
 6. Click **Save**
 7. Wait a few moments - your site will be available at `https://<your-username>.github.io/<repo-name>/`
+   - Note: GitHub Pages automatically serves index.html as the default page for the site root
 
 ## Step 10: Open and Test the Deployed Application
 

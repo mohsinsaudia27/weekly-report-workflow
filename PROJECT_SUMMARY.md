@@ -16,7 +16,7 @@ The project is now fully implemented with all required components:
 - `frontend/imports.html` - Excel/CSV import functionality
 - `frontend/reports.html` - Reports and export with filters
 - `frontend/audit-log.html` - Audit history tracking
-- `frontend/index.html` - Redirect page (optional)
+- `index.html` - Entry point at project root (redirects to dashboard if session exists, otherwise login)
 
 ### Google Apps Script (15 modules)
 - `Code.gs` - Main entry point, dispatcher, global functions

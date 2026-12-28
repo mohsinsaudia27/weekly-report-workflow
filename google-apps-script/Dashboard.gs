@@ -17,7 +17,7 @@
    }
 
    try {
-     const ss = SpreadApp.openByKey(ssId);
+     const ss = SpreadsheetApp.openByKey(ssId);
      const usersSheet = ss.getSheetByName('USERS');
      const tasksSheet = ss.getSheetByName('TASKS');
      const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
@@ -151,7 +151,7 @@
    if (!ssId) return [];
 
    try {
-     const ss = SpreadApp.openByKey(ssId);
+     const ss = SpreadsheetApp.openByKey(ssId);
      const tasksSheet = ss.getSheetByName('TASKS');
      const deptsSheet = ss.getSheetByName('DEPARTMENTS');
 
@@ -221,7 +221,7 @@
    if (!ssId) return [];
 
    try {
-     const ss = SpreadApp.openByKey(ssId);
+     const ss = SpreadsheetApp.openByKey(ssId);
      const usersSheet = ss.getSheetByName('USERS');
      const tasksSheet = ss.getSheetByName('TASKS');
 
@@ -301,7 +301,7 @@
    if (!ssId) return {};
 
    try {
-     const ss = SpreadApp.openByKey(ssId);
+     const ss = SpreadsheetApp.openByKey(ssId);
      const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
      const updatesSheet = ss.getSheetByName('WEEKLY_UPDATES');
 

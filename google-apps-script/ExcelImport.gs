@@ -231,7 +231,7 @@
   }
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const usersSheet = ss.getSheetByName('USERS');
     const existingUsers = usersSheet.getDataRange().getValues();
 

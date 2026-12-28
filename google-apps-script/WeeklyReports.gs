@@ -15,7 +15,7 @@ function getAllWeeklyUpdates() {
   if (!ssId) return [];
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const updatesSheet = ss.getSheetByName('WEEKLY_UPDATES');
     const updates = updatesSheet.getDataRange().getValues();
 
@@ -85,7 +85,7 @@ function submitWeeklyReport(reportData) {
 
   try {
     const ssId = getSpreadsheetId();
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
 
     // Get current user info
@@ -153,7 +153,7 @@ function getWeeklySubmissions(filters = {}) {
   if (!ssId) return [];
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
     const submissions = submissionsSheet.getDataRange().getValues();
     const userEmail = getCurrentUserEmail();
@@ -229,7 +229,7 @@ function isManagerOfEmployee(employeeEmail, managerEmail) {
   if (!ssId) return false;
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const usersSheet = ss.getSheetByName('USERS');
     const users = usersSheet.getDataRange().getValues();
 
@@ -260,7 +260,7 @@ function reviewSubmission(reviewData) {
     const comments = reviewData.comments || '';
 
     const ssId = getSpreadsheetId();
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
     const submissions = submissionsSheet.getDataRange().getValues();
 
@@ -316,7 +316,7 @@ function getSubmissionStatusCounts() {
   if (!ssId) return {};
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
     const submissions = submissionsSheet.getDataRange().getValues();
 

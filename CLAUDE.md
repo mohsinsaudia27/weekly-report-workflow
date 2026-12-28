@@ -323,8 +323,8 @@ Organize the complete project as follows:
 
 weekly-task-reporting-system/
 
+├── index.html (entry point at project root - redirects to dashboard if session exists, otherwise login)
 ├── frontend/
-│   ├── index.html
 │   ├── login.html
 │   ├── dashboard.html
 │   ├── tasks.html

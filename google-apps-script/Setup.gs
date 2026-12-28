@@ -8,11 +8,11 @@
  * This should be run once per spreadsheet
  */
 function initializeSpreadsheet() {
-  let ss = SpreadApp.getActiveSpreadsheet();
+  let ss = SpreadsheetApp.getActiveSpreadsheet();
 
   // If no spreadsheet is open, create one
   if (!ss) {
-    ss = SpreadApp.create('Employee Weekly Task Reporting System');
+    ss = SpreadsheetApp.create('Employee Weekly Task Reporting System');
   }
 
   // Store the spreadsheet ID in script properties
@@ -133,7 +133,7 @@ function validateSpreadsheetStructure() {
   }
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const sheetNames = ['USERS', 'COMPANIES', 'DEPARTMENTS', 'TASKS', 'WEEKLY_UPDATES', 'WEEKLY_SUBMISSIONS', 'AUDIT_LOG', 'SETTINGS'];
 
     const missingSheets = [];

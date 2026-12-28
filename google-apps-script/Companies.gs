@@ -15,7 +15,7 @@ function getAllCompanies() {
   if (!ssId) return [];
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const companiesSheet = ss.getSheetByName('COMPANIES');
     const companies = companiesSheet.getDataRange().getValues();
 
@@ -45,7 +45,7 @@ function getCompanyById(companyId) {
   if (!ssId) return null;
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const companiesSheet = ss.getSheetByName('COMPANIES');
     const companies = companiesSheet.getDataRange().getValues();
 
@@ -78,7 +78,7 @@ function createCompany(companyData) {
 
   try {
     const ssId = getSpreadsheetId();
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const companiesSheet = ss.getSheetByName('COMPANIES');
 
     // Generate unique company ID
@@ -115,7 +115,7 @@ function getCompanyByName(companyName) {
   if (!ssId) return null;
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const companiesSheet = ss.getSheetByName('COMPANIES');
     const companies = companiesSheet.getDataRange().getValues();
 
@@ -149,7 +149,7 @@ function updateCompany(companyData) {
 
   try {
     const ssId = getSpreadsheetId();
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const companiesSheet = ss.getSheetByName('COMPANIES');
     const companies = companiesSheet.getDataRange().getValues();
 
@@ -195,7 +195,7 @@ function deactivateCompany(companyId) {
 
   try {
     const ssId = getSpreadsheetId();
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const companiesSheet = ss.getSheetByName('COMPANIES');
     const companies = companiesSheet.getDataRange().getValues();
 
@@ -245,7 +245,7 @@ function getDepartmentsCountForCompany(companyId) {
   if (!ssId) return 0;
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const deptsSheet = ss.getSheetByName('DEPARTMENTS');
     const depts = deptsSheet.getDataRange().getValues();
 

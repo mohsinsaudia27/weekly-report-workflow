@@ -41,7 +41,7 @@ function getUserRole() {
   }
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const usersSheet = ss.getSheetByName('USERS');
     if (!usersSheet) {
       cachedUserRole = 'employee';
@@ -161,7 +161,7 @@ function logAction(userEmail, action, recordId, details = '') {
   }
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const auditSheet = ss.getSheetByName('AUDIT_LOG');
 
     // Ensure headers exist
@@ -218,7 +218,7 @@ function verifyDataAccess(dataType) {
     if (dataType === 'team-data' || dataType === 'own-data') return true;
 
     // For other data types, check department assignment
-    const deptsSheet = SpreadApp.getActiveSpreadsheet()
+    const deptsSheet = SpreadsheetApp.getActiveSpreadsheet()
       .getSheetByName('DEPARTMENTS');
     if (deptsSheet) {
       const depts = deptsSheet.getDataRange().getValues();
@@ -244,7 +244,7 @@ function getUserDepartment() {
   if (!ssId) return '';
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const usersSheet = ss.getSheetByName('USERS');
     const users = usersSheet.getDataRange().getValues();
     const userEmail = getCurrentUserEmail();
@@ -269,7 +269,7 @@ function getUserCompany() {
   if (!ssId) return '';
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const usersSheet = ss.getSheetByName('USERS');
     const users = usersSheet.getDataRange().getValues();
     const userEmail = getCurrentUserEmail();

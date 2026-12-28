@@ -21,7 +21,7 @@
    }
 
    try {
-     const ss = SpreadApp.openByKey(ssId);
+     const ss = SpreadsheetApp.openByKey(ssId);
      const tasksSheet = ss.getSheetByName('TASKS');
      const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
      const usersSheet = ss.getSheetByName('USERS');
@@ -207,7 +207,7 @@
   if (!ssId) return false;
 
   try {
-    const ss = SpreadApp.openByKey(ssId);
+    const ss = SpreadsheetApp.openByKey(ssId);
     const usersSheet = ss.getSheetByName('USERS');
     const deptsSheet = ss.getSheetByName('DEPARTMENTS');
 

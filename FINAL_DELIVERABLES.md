@@ -3,7 +3,7 @@
 ## All Required Files Created
 
 ### 1. Complete Frontend (12 HTML files)
-- `frontend/index.html` - Login redirect page
+- `index.html` (entry point at project root - redirects to dashboard if session exists, otherwise login)
 - `frontend/login.html` - Google Workspace authentication
 - `frontend/dashboard.html` - Master layout with sidebar/navigation
 - `frontend/tasks.html` - My Tasks page with task management
@@ -191,8 +191,9 @@ All test categories are defined and ready for execution once the application is 
 
 ```
 weekly-report-workflow/
+├── index.html (entry point)
 ├── frontend/
-│   ├── index.html, login.html, dashboard.html, tasks.html,
+│   ├── login.html, dashboard.html, tasks.html,
 │   ├── weekly-report.html, team-reports.html, employees.html,
 │   ├── companies.html, departments.html, imports.html,
 │   ├── reports.html, audit-log.html

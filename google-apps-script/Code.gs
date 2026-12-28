@@ -16,7 +16,7 @@ function getCurrentUser() {
 function getUserRole() {
   if (!SS_ID) return 'employee';
 
-  const ss = SpreadApp.openByKey(SS_ID);
+  const ss = SpreadsheetApp.openByKey(SS_ID);
   const usersSheet = ss.getSheetByName('USERS');
   if (!usersSheet) return 'employee';
 
@@ -55,10 +55,10 @@ function getCurrentWeekNumber() {
 // Initialize the application - create spreadsheet structure if needed
 function initializeApp() {
   try {
-    let ss = SpreadApp.getActiveSpreadsheet();
+    let ss = SpreadsheetApp.getActiveSpreadsheet();
 
     if (!ss) {
-      ss = SpreadApp.create('Employee Weekly Task Reporting System');
+      ss = SpreadsheetApp.create('Employee Weekly Task Reporting System');
     }
 
     // Store spreadsheet ID
@@ -151,7 +151,7 @@ function initializeSampleData(ss) {
 function logAction(userEmail, action, recordId, details = '') {
   if (!SS_ID) return;
 
-  const ss = SpreadApp.openByKey(SS_ID);
+  const ss = SpreadsheetApp.openByKey(SS_ID);
   const auditSheet = ss.getSheetByName('AUDIT_LOG');
 
   const auditId = 'AUD-' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyMMdd-HHmmss');
@@ -191,7 +191,7 @@ function doGet(e) {
 
   // Login check
   if (!userEmail) {
-    return ContentService.createTextJsonOutput({
+    return ContentService.createTextOutput(JSON.stringify({
       authenticated: false,
       loginUrl: 'login.html'
     }).setMimeType(ContentService.MIME_TYPE_JSON);
@@ -222,7 +222,7 @@ function doGet(e) {
     case 'getAuditLog':
       return getAuditLog(e);
     default:
-      return ContentService.createTextJsonOutput({
+      return ContentService.createTextOutput(JSON.stringify({
         error: 'Invalid action'
       }).setMimeType(ContentService.MIME_TYPE_JSON);
   }
@@ -233,7 +233,7 @@ function getDashboardStats() {
   if (!SS_ID) return { success: false, error: 'Spreadsheet not configured' };
 
   try {
-    const ss = SpreadApp.openByKey(SS_ID);
+    const ss = SpreadsheetApp.openByKey(SS_ID);
     const usersSheet = ss.getSheetByName('USERS');
     const tasksSheet = ss.getSheetByName('TASKS');
     const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
@@ -310,7 +310,7 @@ function getUserTasks() {
   if (!SS_ID) return { success: false, error: 'Spreadsheet not configured' };
 
   try {
-    const ss = SpreadApp.openByKey(SS_ID);
+    const ss = SpreadsheetApp.openByKey(SS_ID);
     const tasksSheet = ss.getSheetByName('TASKS');
     const usersSheet = ss.getSheetByName('USERS');
 
@@ -348,7 +348,7 @@ function getUserTasks() {
 // Create a new task
 function createTask(e) {
   if (!checkPermission('manager')) {
-    return ContentService.createTextJsonOutput({
+    return ContentService.createTextOutput(JSON.stringify({
       success: false,
       error: 'Unauthorized - Manager permission required'
     }).setMimeType(ContentService.MIME_TYPE_JSON);
@@ -375,7 +375,7 @@ function createTask(e) {
       createdDate: new Date()
     };
 
-    const ss = SpreadApp.openByKey(SS_ID);
+    const ss = SpreadsheetApp.openByKey(SS_ID);
     const tasksSheet = ss.getSheetByName('TASKS');
 
     tasksSheet.appendRow([
@@ -408,7 +408,7 @@ function createTask(e) {
 // Update a task
 function updateTask(e) {
   if (!checkPermission('manager')) {
-    return ContentService.createTextJsonOutput({
+    return ContentService.createTextOutput(JSON.stringify({
       success: false,
       error: 'Unauthorized - Manager permission required'
     }).setMimeType(ContentService.MIME_TYPE_JSON);
@@ -419,7 +419,7 @@ function updateTask(e) {
     const progress = parseInt(e.parameter.progress);
     const status = e.parameter.status;
 
-    const ss = SpreadApp.openByKey(SS_ID);
+    const ss = SpreadsheetApp.openByKey(SS_ID);
     const tasksSheet = ss.getSheetByName('TASKS');
     const data = tasksSheet.getDataRange().getValues();
 
@@ -450,7 +450,7 @@ function updateTask(e) {
 // Submit weekly report
 function submitWeeklyReport(e) {
   if (!checkPermission('employee')) {
-    return ContentService.createTextJsonOutput({
+    return ContentService.createTextOutput(JSON.stringify({
       success: false,
       error: 'Unauthorized - Employee permission required'
     }).setMimeType(ContentService.MIME_TYPE_JSON);
@@ -476,7 +476,7 @@ function submitWeeklyReport(e) {
       status: 'Submitted'
     };
 
-    const ss = SpreadApp.openByKey(SS_ID);
+    const ss = SpreadsheetApp.openByKey(SS_ID);
     const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
 
     submissionsSheet.appendRow([
@@ -508,7 +508,7 @@ function getWeeklyUpdates(e) {
   if (!SS_ID) return { success: false, error: 'Spreadsheet not configured' };
 
   try {
-    const ss = SpreadApp.openByKey(SS_ID);
+    const ss = SpreadsheetApp.openByKey(SS_ID);
     const updatesSheet = ss.getSheetByName('WEEKLY_UPDATES');
     const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
 
@@ -558,7 +558,7 @@ function getEmployeeReports(e) {
   if (!SS_ID) return { success: false, error: 'Spreadsheet not configured' };
 
   try {
-    const ss = SpreadApp.openByKey(SS_ID);
+    const ss = SpreadsheetApp.openByKey(SS_ID);
     const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
     const tasksSheet = ss.getSheetByName('TASKS');
 
@@ -634,7 +634,7 @@ function getDashboardData() {
   if (!SS_ID) return { success: false, error: 'Spreadsheet not configured' };
 
   try {
-    const ss = SpreadApp.openByKey(SS_ID);
+    const ss = SpreadsheetApp.openByKey(SS_ID);
     const usersSheet = ss.getSheetByName('USERS');
     const tasksSheet = ss.getSheetByName('TASKS');
     const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
@@ -717,7 +717,7 @@ function getDashboardData() {
 // Import Excel file
 function importExcel(e) {
   if (!checkPermission('admin')) {
-    return ContentService.createTextJsonOutput({
+    return ContentService.createTextOutput(JSON.stringify({
       success: false,
       error: 'Unauthorized - Administrator permission required'
     }).setMimeType(ContentService.MIME_TYPE_JSON);
@@ -768,7 +768,7 @@ function getAuditLog(e) {
   if (!SS_ID) return { success: false, error: 'Spreadsheet not configured' };
 
   try {
-    const ss = SpreadApp.openByKey(SS_ID);
+    const ss = SpreadsheetApp.openByKey(SS_ID);
     const auditSheet = ss.getSheetByName('AUDIT_LOG');
     const auditData = auditSheet.getDataRange().getValues();
 
@@ -808,7 +808,7 @@ function getUserDepartment() {
   if (!SS_ID) return '';
 
   try {
-    const ss = SpreadApp.openByKey(SS_ID);
+    const ss = SpreadsheetApp.openByKey(SS_ID);
     const usersSheet = ss.getSheetByName('USERS');
     const deptsSheet = ss.getSheetByName('DEPARTMENTS');
 
