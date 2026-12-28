@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Weekly Task Reporting System - Team Reports</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .filter-section { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .filter-section select, .filter-section input { margin-bottom: 0; }
+        .report-card { border: 1px solid #e3e6e8; border-radius: 8px; padding: 25px; margin-bottom: 20px; background: white; min-height: 200px; display: flex; flex-direction: column; justify-content: space-between; }
+        .report-card h3 { margin-top: 0; }
+        .report-card .week { font-size: 0.875rem; color: #6c757d; margin-bottom: 15px; }
+        .report-card .completion { font-size: 1.5rem; font-weight: bold; margin: 10px 0; }
+        .report-card .status { font-size: 0.875rem; padding: 5px 10px; border-radius: 4px; text-transform: uppercase; }
+        .report-card .status-draft { background: #e9ecef; color: #6c757d; }
+        .report-card .status-submitted { background: #667eea; color: white; }
+        .report-card .status-approved { background: #28a745; color: white; }
+
+        .export-btns { display: flex; gap: 10px; margin-top: 15px; }
+        .export-btns .btn { flex: 1; }
+
+        .no-data { text-align: center; padding: 40px 20px; color: #6c757d; }
+    </style>
+</head>
+<body>
+    <!-- Topbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white mb-3 shadow">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarnav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="tasks.html">My Tasks</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="weekly-report.html">Weekly Report</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-2 sidebar py-3">
+                <h4 class="text-center mb-4"><i class="fas fa-tasks me-2"></i>WMS</h4>
+                <nav>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a href="dashboard.html" class="nav-link">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="tasks.html" class="nav-link">
+                                <i class="fas fa-list"></i> My Tasks
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="weekly-report.html" class="nav-link">
+                                <i class="fas fa-file-alt"></i> Weekly Report
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+            <div class="col-md-10 main-content p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2><i class="fas fa-chart-bar me-2"></i>Team Reports</h2>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary">Week</button>
+                        <button class="btn btn-outline-secondary">Month</button>
+                    </div>
+                </div>
+
+                <!-- Filter Section -->
+                <div class="filter-section">
+                    <div class="row g-3">
+                        <div class="col-sm-3">
+                            <select class="form-select">
+                                <option value="">All Weeks</option>
+                                <option value="Current">Current Week</option>
+                                <option value="Last Week">Last Week</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-3">
+                            <select class="form-select">
+                                <option value="">All Companies</option>
+                                <option value="TechCorp">TechCorp</option>
+                                <option value="DataSys">DataSys</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-3">
+                            <select class="form-select">
+                                <option value="">All Departments</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Finance">Finance</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-3">
+                            <select class="form-select">
+                                <option value="">All Statuses</option>
+                                <option value="Completed">Completed</option>
+                                <option value="In Progress">In Progress</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports -->
+                <div id="reportsContainer">
+                    <!-- Reports will be loaded here -->
+                    <div class="no-data">
+                        <i class="fas fa-folder me-2"></i>
+                        <p>No reports found.</p>
+                    </div>
+                </div>
+
+                <!-- Export Buttons -->
+                <div class="export-btns mt-4">
+                    <button class="btn btn-outline-secondary w-100">Export to Excel</button>
+                    <button class="btn btn-outline-primary w-100">Export to PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadReports();
+        });
+
+        function loadReports() {
+            const container = document.getElementById('reportsContainer');
+
+            // Sample data
+            container.innerHTML = `
+                <div class="report-card">
+                    <div class="week">Week of Dec 23-29, 2024</div>
+                    <h3>Engineering Team</h3>
+                    <div class="completion">78% Complete</div>
+                    <div class="status status-submitted">Submitted</div>
+                </div>
+                <div class="report-card">
+                    <div class="week">Week of Dec 23-29, 2024</div>
+                    <h3>Finance Team</h3>
+                    <div class="completion">92% Complete</div>
+                    <div class="status status-approved">Approved</div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

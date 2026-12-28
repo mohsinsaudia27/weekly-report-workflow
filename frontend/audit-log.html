@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" "width=device-width, initial-scale=1.0">
+    <title>Employee Weekly Task Reporting System - Audit History</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .audit-card { border: 1px solid #e3e6e8; border-radius: 8px; padding: 20px; margin-bottom: 20px; background: white; }
+        .audit-card-header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .audit-card h5 { margin: 0; font-size: 0.875rem; }
+        .audit-card .timestamp { font-size: 0.75rem; color: #6c757d; }
+        .audit-card .user { font-size: 0.75rem; color: #6c757d; }
+
+        .action-badge { padding: 3px 8px; background: #e9ecef; border-radius: 4px; font-size: 0.7rem; text-transform: uppercase; }
+        .action-login { background: #e3f2fd; color: #1565c0; }
+        .action-task { background: #f3e5f5; color: #7b1fa2; }
+        .action-import { background: #fff3e0; color: #ef6c00; }
+        .action-export { background: #e8f5e9; color: #2e7d32; }
+
+        .no-audit { text-align: center; padding: 40px 20px; color: #6c757d; }
+    </style>
+</head>
+<body>
+    <!-- Topbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white mb-3 shadow">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarnav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="audit-log.html">Audit History</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="reports.html">Reports</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-2 sidebar py-3">
+                <h4 class="text-center mb-4"><i class="fas fa-history me-2"></i>WMS</h4>
+                <nav>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a href="dashboard.html" class="nav-link">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="audit-log.html" class="nav-link active">
+                                <i class="fas fa-history"></i> Audit
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="reports.html" class="nav-link">
+                                <i class="fas fa-file"></i> Reports
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+            <div class="col-md-10 main-content p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2><i class="fas fa-history me-2"></i>Audit History</h2>
+                    <small class="text-muted">System operation log</small>
+                </div>
+
+                <div class="filter-section mb-4">
+                    <div class="row g-3">
+                        <div class="col-sm-3">
+                            <select class="form-select">
+                                <option value="">All Actions</option>
+                                <option value="login">Login</option>
+                                <option value="task_create">Task Creation</option>
+                                <option value="task_update">Task Update</option>
+                                <option value="report_submit">Report Submission</option>
+                                <option value="report_approve">Report Approval</option>
+                                <option value="import">Excel Import</option>
+                                <option value="export">Data Export</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-3">
+                            <select class="form-select">
+                                <option value="">All Users</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-3">
+                            <input type="text" class="form-control" placeholder="Search...">
+                        </div>
+                        <div class="col-sm-3">
+                            <button class="btn btn-link text-secondary small">Filter</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audit Entries -->
+                <div id="auditEntries">
+                    <!-- Audit entries will be loaded here -->
+                    <div class="no-audit">
+                        <i class="fas fa-folder-open me-2"></i>
+                        <p>No audit entries found.</p>
+                    </div>
+                </div>
+
+                <!-- Export Audit Button -->
+                <div class="mt-4">
+                    <button class="btn btn-outline-primary">Export Audit Log</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAuditEntries();
+        });
+
+        function loadAuditEntries() {
+            const container = document.getElementById('auditEntries');
+
+            // Sample audit data
+            container.innerHTML = `
+                <div class="audit-card">
+                    <div class="audit-card-header">
+                        <div>
+                            <h5>Task Created</h5>
+                            <small class="text-muted">Created task TASK-001</small>
+                        </div>
+                        <div>
+                            <span class="action-badge action-task">Task</span>
+                            <span class="timestamp">2 hours ago</span>
+                        </div>
+                    </div>
+                    <div class="audit-card-body small">
+                        <p><strong>User:</strong> john.smith@company.com</p>
+                        <p><strong>Description:</strong> Created new task: Update company website</p>
+                    </div>
+                </div>
+                <div class="audit-card">
+                    <div class="audit-card-header">
+                        <div>
+                            <h5>Report Submitted</h5>
+                            <small class="text-muted">Submitted weekly update</small>
+                        </div>
+                        <div>
+                            <span class="action-badge action-report-submit">Report</span>
+                            <span class="timestamp">5 hours ago</span>
+                        </div>
+                    </div>
+                    <div class="audit-card-body small">
+                        <p><strong>User:</strong> sarah.johnson@company.com</p>
+                        <p><strong>Description:</strong> Weekly report for week of Dec 16-22</p>
+                    </div>
+                </div>
+                <div class="audit-card">
+                    <div class="audit-card-header">
+                        <div>
+                            <h5>Excel Import</h5>
+                            <small class="text-muted">Imported employee data</small>
+                        </div>
+                        <div>
+                            <span class="action-badge action-import">Import</span>
+                            <span class="timestamp">1 day ago</span>
+                        </div>
+                    </div>
+                    <div class="audit-card-body small">
+                        <p><strong>User:</strong> admin@company.com</p>
+                        <p><strong>Description:</strong> Imported 25 employee records from Excel</p>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

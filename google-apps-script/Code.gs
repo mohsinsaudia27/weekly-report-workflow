@@ -1,0 +1,836 @@
+/**
+ * Master Code file - Main entry point for the application
+ * Handles initialization and dispatches to other modules
+ */
+
+ // Global configuration
+const SS_ID = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
+const WEEKLY_WEEK = PropertiesService.getScriptProperties().getProperty('WEEKLY_WEEK') || getCurrentWeekNumber();
+
+// Get current user's email
+function getCurrentUser() {
+  return Session.getActiveUser().getEmail();
+}
+
+// Get current user's role
+function getUserRole() {
+  if (!SS_ID) return 'employee';
+
+  const ss = SpreadApp.openByKey(SS_ID);
+  const usersSheet = ss.getSheetByName('USERS');
+  if (!usersSheet) return 'employee';
+
+  const users = usersSheet.getDataRange().getValues();
+  const userEmail = getCurrentUser();
+
+  // Check for admin first
+  for (let i = 1; i < users.length; i++) {
+    if (users[i][0] === userEmail) {
+      return users[i][6] || 'employee'; // Role column
+    }
+  }
+
+  // Check if user is a manager
+  const departmentsSheet = ss.getSheetByName('DEPARTMENTS');
+  if (departmentsSheet) {
+    const depts = departmentsSheet.getDataRange().getValues();
+    for (let i = 1; i < depts.length; i++) {
+      if (depts[i] && depts[i][0] === userEmail) {
+        return 'manager';
+      }
+    }
+  }
+
+  return 'employee';
+}
+
+// Get current week number
+function getCurrentWeekNumber() {
+  const date = new Date();
+  const oneJan = new Date(date.getFullYear(), 0, 1);
+  const days = Math.floor((date - oneJan) / 86400000);
+  return Math.ceil((days + oneJan.getDay() + 1) / 7);
+}
+
+// Initialize the application - create spreadsheet structure if needed
+function initializeApp() {
+  try {
+    let ss = SpreadApp.getActiveSpreadsheet();
+
+    if (!ss) {
+      ss = SpreadApp.create('Employee Weekly Task Reporting System');
+    }
+
+    // Store spreadsheet ID
+    PropertiesService.getScriptProperties().setProperty('SPREADSHEET_ID', ss.getId());
+
+    // Create worksheets if they don't exist
+    createWorksheetStructure(ss);
+
+    // Initialize sample data if needed
+    initializeSampleData(ss);
+
+    return { success: true, spreadsheetId: ss.getId() };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
+
+// Create the worksheet structure
+function createWorksheetStructure(ss) {
+  const sheetNames = ['USERS', 'COMPANIES', 'DEPARTMENTS', 'TASKS', 'WEEKLY_UPDATES', 'WEEKLY_SUBMISSIONS', 'AUDIT_LOG', 'SETTINGS'];
+
+  sheetNames.forEach(name => {
+    if (!ss.getSheetByName(name)) {
+      ss.insertSheet(name);
+    }
+  });
+
+  // Set headers for each worksheet
+  setWorksheetHeaders(ss);
+}
+
+// Set column headers for worksheets
+function setWorksheetHeaders(ss) {
+  const headers = {
+    USERS: ['Email', 'Name', 'Role', 'Company', 'Department', 'Manager Email', 'Role'],
+    COMPANIES: ['Company ID', 'Company Name', 'Description', 'Created Date'],
+    DEPARTMENTS: ['Department ID', 'Department Name', 'Company ID', 'Manager Email', 'Created Date'],
+    TASKS: ['Task ID', 'Employee ID', 'Employee Name', 'Company', 'Department', 'Task Title', 'Task Description', 'Priority', 'Status', 'Start Date', 'Target Completion Date', 'Actual Completion Date', 'Progress Percentage', 'Created Date', 'Last Updated Date'],
+    WEEKLY_UPDATES: ['Update ID', 'Task ID', 'Employee ID', 'Employee Name', 'Reporting Week', 'Progress Percentage', 'Work Completed', 'Work Remaining', 'Challenges or Blockers', 'Next Week Plan', 'Submission Date'],
+    WEEKLY_SUBMISSIONS: ['Submission ID', 'Task ID', 'Employee ID', 'Employee Name', 'Reporting Week', 'Progress Percentage', 'Work Completed', 'Work Remaining', 'Challenges or Blockers', 'Next Week Plan', 'Submission Date', 'Status'],
+    AUDIT_LOG: ['Audit ID', 'User Email', 'Action', 'Record ID', 'Timestamp', 'Details'],
+    SETTINGS: ['Setting Key', 'Setting Value']
+  };
+
+  Object.entries(headers).forEach(([sheetName, cols]) => {
+    const sheet = ss.getSheetByName(sheetName);
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(cols);
+    }
+  });
+}
+
+// Initialize sample data
+function initializeSampleData(ss) {
+  // Check if data already exists
+  const usersSheet = ss.getSheetByName('USERS');
+  const users = usersSheet.getDataRange().getValues();
+
+  if (users.length <= 1) { // Only header row
+    // Add sample companies
+    const companiesSheet = ss.getSheetByName('COMPANIES');
+    if (companiesSheet.getLastRow() <= 1) {
+      companiesSheet.appendRow(['CO-001', 'TechCorp', 'Technology company']);
+      companiesSheet.appendRow(['CO-002', 'DataSys', 'Data systems company']);
+    }
+
+    // Add sample departments
+    const deptsSheet = ss.getSheetByName('DEPARTMENTS');
+    if (deptsSheet.getLastRow() <= 1) {
+      deptsSheet.appendRow(['DEPT-001', 'Engineering', 'CO-001', '']);
+      deptsSheet.appendRow(['DEPT-002', 'Finance', 'CO-002', '']);
+    }
+
+    // Add sample users
+    usersSheet.appendRow(['john.smith@company.com', 'John Smith', 'manager', 'TechCorp', 'Engineering', '', 'manager']);
+    usersSheet.appendRow(['sarah.johnson@company.com', 'Sarah Johnson', 'employee', 'TechCorp', 'Engineering', 'john.smith@company.com', 'employee']);
+    usersSheet.appendRow(['mike.brown@company.com', 'Mike Brown', 'employee', 'DataSys', 'Finance', 'john.smith@company.com', 'employee']);
+
+    // Add sample tasks
+    const tasksSheet = ss.getSheetByName('TASKS');
+    if (tasksSheet.getLastRow() <= 1) {
+      const today = new Date();
+      tasksSheet.appendRow(['TASK-001', 'EMP-001', 'John Smith', 'TechCorp', 'Engineering', 'Update company website', 'Update the landing page with new branding', 'High', 'In Progress', today, '', '', 45, today, today]);
+      tasksSheet.appendRow(['TASK-002', 'EMP-002', 'Sarah Johnson', 'TechCorp', 'Engineering', 'Prepare quarterly report', 'Compile Q4 financial metrics and analysis', 'Critical', 'Not Started', today, '', '', 0, today, today]);
+    }
+  }
+}
+
+// Log action to audit trail
+function logAction(userEmail, action, recordId, details = '') {
+  if (!SS_ID) return;
+
+  const ss = SpreadApp.openByKey(SS_ID);
+  const auditSheet = ss.getSheetByName('AUDIT_LOG');
+
+  const auditId = 'AUD-' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyMMdd-HHmmss');
+  const timestamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');
+
+  auditSheet.appendRow([auditId, userEmail, action, recordId, timestamp, details]);
+}
+
+// Authentication check - verify user has permission
+function checkPermission(requiredRole) {
+  const userEmail = getCurrentUser();
+  const userRole = getUserRole();
+
+  // Admin has access to everything
+  if (userRole === 'admin') return true;
+
+  // Manager can access their team
+  if (userRole === 'manager') {
+    if (requiredRole === 'manager' || requiredRole === 'employee') return true;
+    return false;
+  }
+
+  // Employee can only access their own data
+  if (userRole === 'employee') {
+    if (requiredRole === 'employee' && userEmail) return true;
+    return false;
+  }
+
+  return false;
+}
+
+// Export functions for frontend
+function doGet(e) {
+  const action = e.parameter?.action;
+  const userEmail = getCurrentUser();
+  const userRole = getUserRole();
+
+  // Login check
+  if (!userEmail) {
+    return ContentService.createTextJsonOutput({
+      authenticated: false,
+      loginUrl: 'login.html'
+    }).setMimeType(ContentService.MIME_TYPE_JSON);
+  }
+
+  // Dispatch to appropriate handler
+  switch (action) {
+    case 'getDashboardStats':
+      return getDashboardStats();
+    case 'getUserTasks':
+      return getUserTasks();
+    case 'createTask':
+      return createTask(e);
+    case 'updateTask':
+      return updateTask(e);
+    case 'submitWeeklyReport':
+      return submitWeeklyReport(e);
+    case 'getWeeklyUpdates':
+      return getWeeklyUpdates(e);
+    case 'getEmployeeReports':
+      return getEmployeeReports(e);
+    case 'getDashboardData':
+      return getDashboardData();
+    case 'importExcel':
+      return importExcel(e);
+    case 'exportReport':
+      return exportReport(e);
+    case 'getAuditLog':
+      return getAuditLog(e);
+    default:
+      return ContentService.createTextJsonOutput({
+        error: 'Invalid action'
+      }).setMimeType(ContentService.MIME_TYPE_JSON);
+  }
+}
+
+// Get dashboard statistics
+function getDashboardStats() {
+  if (!SS_ID) return { success: false, error: 'Spreadsheet not configured' };
+
+  try {
+    const ss = SpreadApp.openByKey(SS_ID);
+    const usersSheet = ss.getSheetByName('USERS');
+    const tasksSheet = ss.getSheetByName('TASKS');
+    const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
+
+    const users = usersSheet.getDataRange().getValues();
+    const tasks = tasksSheet.getDataRange().getValues();
+    const submissions = submissionsSheet.getDataRange().getValues();
+
+    // Skip headers
+    const userCount = users.length - 1;
+    const taskCount = tasks.length - 1;
+
+    // Calculate status counts
+    let completedTasks = 0;
+    let inProgressTasks = 0;
+    let pendingTasks = 0;
+    let overdueTasks = 0;
+
+    const today = new Date();
+
+    for (let i = 1; i < tasks.length; i++) {
+      if (tasks[i]) {
+        const status = tasks[i][8] || ''; // Status column
+        const progress = parseInt(tasks[i][12]) || 0; // Progress column
+
+        if (status === 'Completed') {
+          completedTasks++;
+        } else if (status === 'In Progress') {
+          inProgressTasks++;
+        } else if (status === 'Pending') {
+          pendingTasks++;
+        }
+
+        // Check for overdue
+        const targetDate = new Date(tasks[i][10]); // Target completion date
+        if (status !== 'Completed' && status !== 'On Hold' && targetDate < today) {
+          overdueTasks++;
+        }
+      }
+    }
+
+    // Count submissions
+    let submittedReports = 0;
+    let approvedReports = 0;
+
+    for (let i = 1; i < submissions.length; i++) {
+      if (submissions[i]) {
+        const status = submissions[i][11] || ''; // Status column
+        if (status === 'Submitted') submittedReports++;
+        if (status === 'Approved') approvedReports++;
+      }
+    }
+
+    return {
+      success: true,
+      data: {
+        totalEmployees: userCount,
+        totalTasks: taskCount,
+        completedTasks: completedTasks,
+        inProgressTasks: inProgressTasks,
+        pendingTasks: pendingTasks,
+        overdueTasks: overdueTasks,
+        submittedReports: submittedReports,
+        approvedReports: approvedReports
+      }
+    };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
+
+// Get user's tasks
+function getUserTasks() {
+  if (!SS_ID) return { success: false, error: 'Spreadsheet not configured' };
+
+  try {
+    const ss = SpreadApp.openByKey(SS_ID);
+    const tasksSheet = ss.getSheetByName('TASKS');
+    const usersSheet = ss.getSheetByName('USERS');
+
+    const tasks = tasksSheet.getDataRange().getValues();
+    const users = usersSheet.getDataRange().getValues();
+    const userEmail = getCurrentUser();
+
+    // Filter tasks for current user
+    const userTasks = [];
+
+    for (let i = 1; i < tasks.length; i++) {
+      if (tasks[i] && tasks[i][1] === userEmail) { // Employee ID column
+        userTasks.push({
+          id: tasks[i][0],
+          title: tasks[i][5],
+          description: tasks[i][6],
+          priority: tasks[i][7],
+          status: tasks[i][8],
+          progress: parseInt(tasks[i][12]) || 0,
+          startDate: tasks[i][9],
+          targetDate: tasks[i][10],
+          actualCompletion: tasks[i][11],
+          company: tasks[i][3],
+          department: tasks[i][4]
+        });
+      }
+    }
+
+    return { success: true, tasks: userTasks };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
+
+// Create a new task
+function createTask(e) {
+  if (!checkPermission('manager')) {
+    return ContentService.createTextJsonOutput({
+      success: false,
+      error: 'Unauthorized - Manager permission required'
+    }).setMimeType(ContentService.MIME_TYPE_JSON);
+  }
+
+  try {
+    const userEmail = getCurrentUser();
+    const userRole = getUserRole();
+
+    const task = {
+      id: 'TASK-' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyMMdd-HHmmss'),
+      employeeEmail: e.parameter.employeeEmail,
+      employeeName: e.parameter.employeeName,
+      company: e.parameter.company,
+      department: e.parameter.department,
+      title: e.parameter.title,
+      description: e.parameter.description,
+      priority: e.parameter.priority || 'Medium',
+      status: e.parameter.status || 'Not Started',
+      startDate: e.parameter.startDate || new Date(),
+      targetDate: e.parameter.targetDate,
+      progress: parseInt(e.parameter.progress) || 0,
+      createdBy: userEmail,
+      createdDate: new Date()
+    };
+
+    const ss = SpreadApp.openByKey(SS_ID);
+    const tasksSheet = ss.getSheetByName('TASKS');
+
+    tasksSheet.appendRow([
+      task.id,
+      task.employeeEmail,
+      task.employeeName,
+      task.company,
+      task.department,
+      task.title,
+      task.description,
+      task.priority,
+      task.status,
+      task.startDate,
+      task.targetDate,
+      '', // Actual completion date
+      task.progress,
+      task.createdDate,
+      task.createdDate
+    ]);
+
+    // Log action
+    logAction(userEmail, 'task_create', task.id, `Task created: ${task.title}`);
+
+    return { success: true, taskId: task.id };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
+
+// Update a task
+function updateTask(e) {
+  if (!checkPermission('manager')) {
+    return ContentService.createTextJsonOutput({
+      success: false,
+      error: 'Unauthorized - Manager permission required'
+    }).setMimeType(ContentService.MIME_TYPE_JSON);
+  }
+
+  try {
+    const taskId = e.parameter.taskId;
+    const progress = parseInt(e.parameter.progress);
+    const status = e.parameter.status;
+
+    const ss = SpreadApp.openByKey(SS_ID);
+    const tasksSheet = ss.getSheetByName('TASKS');
+    const data = tasksSheet.getDataRange().getValues();
+
+    // Find and update task
+    for (let i = 1; i < data.length; i++) {
+      if (data[i][0] === taskId) {
+        const row = i + 1; // 1-indexed + header
+
+        // Update progress and status
+        tasksSheet.getRange(row, 14).setValue(progress); // Progress column
+        tasksSheet.getRange(row, 9).setValue(status); // Status column
+        tasksSheet.getRange(row, 13).setValue(new Date()); // Last updated date
+
+        // Log action
+        const userEmail = getCurrentUser();
+        logAction(userEmail, 'task_update', taskId, `Task updated: progress=${progress}%, status=${status}`);
+
+        return { success: true };
+      }
+    }
+
+    return { success: false, error: 'Task not found' };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
+
+// Submit weekly report
+function submitWeeklyReport(e) {
+  if (!checkPermission('employee')) {
+    return ContentService.createTextJsonOutput({
+      success: false,
+      error: 'Unauthorized - Employee permission required'
+    }).setMimeType(ContentService.MIME_TYPE_JSON);
+  }
+
+  try {
+    const userEmail = getCurrentUser();
+    const userRole = getUserRole();
+    const userName = userEmail.split('@')[0];
+
+    const report = {
+      id: 'SUB-' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyMMdd-HHmmss'),
+      taskId: e.parameter.taskId,
+      employeeEmail: userEmail,
+      employeeName: userName,
+      reportingWeek: e.parameter.reportingWeek || WEEKLY_WEEK,
+      progressPercentage: parseInt(e.parameter.progressPercentage),
+      workCompleted: e.parameter.workCompleted,
+      workRemaining: e.parameter.workRemaining,
+      challengesOrBlockers: e.parameter.challengesOrBlockers,
+      nextWeekPlan: e.parameter.nextWeekPlan,
+      submissionDate: new Date(),
+      status: 'Submitted'
+    };
+
+    const ss = SpreadApp.openByKey(SS_ID);
+    const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
+
+    submissionsSheet.appendRow([
+      report.id,
+      report.taskId,
+      report.employeeEmail,
+      report.employeeName,
+      report.reportingWeek,
+      report.progressPercentage,
+      report.workCompleted,
+      report.workRemaining,
+      report.challengesOrBlockers,
+      report.nextWeekPlan,
+      report.submissionDate,
+      report.status
+    ]);
+
+    // Log action
+    logAction(userEmail, 'report_submit', report.id, `Weekly report submitted for task ${report.taskId}`);
+
+    return { success: true, submissionId: report.id };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
+
+// Get weekly updates
+function getWeeklyUpdates(e) {
+  if (!SS_ID) return { success: false, error: 'Spreadsheet not configured' };
+
+  try {
+    const ss = SpreadApp.openByKey(SS_ID);
+    const updatesSheet = ss.getSheetByName('WEEKLY_UPDATES');
+    const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
+
+    const updates = updatesSheet.getDataRange().getValues();
+    const submissions = submissionsSheet.getDataRange().getValues();
+    const userEmail = getCurrentUser();
+    const reportingWeek = e.parameter.reportingWeek;
+
+    // Filter updates
+    const filteredUpdates = [];
+
+    for (let i = 1; i < updates.length; i++) {
+      if (updates[i]) {
+        const week = updates[i][4] || '';
+        const empEmail = updates[i][2] || '';
+
+        // Filter by week if specified
+        if (reportingWeek && week !== reportingWeek) continue;
+
+        // Filter by user - employee can only see their own
+        if (updates[i][2] !== userEmail && userEmail && getUserRole() !== 'admin' && getUserRole() !== 'manager') continue;
+
+        filteredUpdates.push({
+          id: updates[i][0],
+          taskId: updates[i][1],
+          employeeEmail: updates[i][2],
+          employeeName: updates[i][3],
+          reportingWeek: updates[i][4],
+          progressPercentage: updates[i][5],
+          workCompleted: updates[i][6],
+          workRemaining: updates[i][7],
+          challengesOrBlockers: updates[i][8],
+          nextWeekPlan: updates[i][9],
+          submissionDate: updates[i][10]
+        });
+      }
+    }
+
+    return { success: true, updates: filteredUpdates };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
+
+// Get employee reports
+function getEmployeeReports(e) {
+  if (!SS_ID) return { success: false, error: 'Spreadsheet not configured' };
+
+  try {
+    const ss = SpreadApp.openByKey(SS_ID);
+    const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
+    const tasksSheet = ss.getSheetByName('TASKS');
+
+    const submissions = submissionsSheet.getDataRange().getValues();
+    const tasks = tasksSheet.getDataRange().getValues();
+    const userEmail = getCurrentUser();
+    const userRole = getUserRole();
+    const week = e.parameter.week;
+    const company = e.parameter.company;
+    const department = e.parameter.department;
+    const status = e.parameter.status;
+
+    // Filter submissions
+    const filteredReports = [];
+
+    for (let i = 1; i < submissions.length; i++) {
+      if (submissions[i]) {
+        const subWeek = submissions[i][4] || '';
+        const subStatus = submissions[i][11] || '';
+        const subEmpEmail = submissions[i][2] || '';
+        const subTaskId = submissions[i][1] || '';
+
+        // Filter by week
+        if (week && subWeek !== week) continue;
+
+        // Filter by status
+        if (status && subStatus !== status) continue;
+
+        // Filter by user permissions
+        if (userRole === 'employee' && subEmpEmail !== userEmail) continue;
+        if (userRole === 'manager') {
+          // Managers can see their team - simplified check
+          const userDept = getUserDepartment();
+          if (userDept && submissions[i][6] !== userDept) continue; // Department column
+        }
+        // Admin sees all
+
+        // Get task info
+        let taskTitle = '';
+        for (let j = 1; j < tasks.length; j++) {
+          if (tasks[j] && tasks[j][0] === subTaskId) {
+            taskTitle = tasks[j][5];
+            break;
+          }
+        }
+
+        filteredReports.push({
+          id: submissions[i][0],
+          taskId: subTaskId,
+          employeeEmail: subEmpEmail,
+          employeeName: submissions[i][3],
+          reportingWeek: subWeek,
+          progressPercentage: submissions[i][5],
+          workCompleted: submissions[i][6],
+          workRemaining: submissions[i][7],
+          challengesOrBlockers: submissions[i][8],
+          nextWeekPlan: submissions[i][9],
+          submissionDate: submissions[i][10],
+          status: subStatus,
+          taskTitle: taskTitle
+        });
+      }
+    }
+
+    return { success: true, reports: filteredReports };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
+
+// Get dashboard data with charts
+function getDashboardData() {
+  if (!SS_ID) return { success: false, error: 'Spreadsheet not configured' };
+
+  try {
+    const ss = SpreadApp.openByKey(SS_ID);
+    const usersSheet = ss.getSheetByName('USERS');
+    const tasksSheet = ss.getSheetByName('TASKS');
+    const submissionsSheet = ss.getSheetByName('WEEKLY_SUBMISSIONS');
+
+    const users = usersSheet.getDataRange().getValues();
+    const tasks = tasksSheet.getDataRange().getValues();
+    const submissions = submissionsSheet.getDataRange().getValues();
+
+    // Calculate statistics
+    const totalEmployees = users.length - 1;
+    const totalTasks = tasks.length - 1;
+
+    // Status distribution
+    const statusCounts = { 'Not Started': 0, 'In Progress': 0, 'Pending': 0, 'Completed': 0, 'On Hold': 0 };
+    const priorityCounts = { Low: 0, Medium: 0, High: 0, Critical: 0 };
+
+    // Progress tracking
+    let totalProgress = 0;
+    let completedProgress = 0;
+
+    const today = new Date();
+    let overdueCount = 0;
+
+    for (let i = 1; i < tasks.length; i++) {
+      if (tasks[i]) {
+        const status = tasks[i][8] || 'Not Started';
+        const priority = tasks[i][7] || 'Medium';
+        const progress = parseInt(tasks[i][12]) || 0;
+        const targetDate = tasks[i][10] ? new Date(tasks[i][10]) : null;
+
+        if (status in statusCounts) statusCounts[status]++;
+        if (priority in priorityCounts) priorityCounts[priority]++;
+
+        totalProgress += progress;
+
+        if (status === 'Completed') {
+          completedProgress += progress;
+        }
+
+        // Check overdue
+        if (status !== 'Completed' && status !== 'On Hold' && targetDate && targetDate < today) {
+          overdueCount++;
+        }
+      }
+    }
+
+    // Average progress
+    const avgProgress = totalTasks > 0 ? Math.round(totalProgress / totalTasks) : 0;
+
+    // Submission stats
+    let totalSubmissions = 0;
+    const submissionStatusCounts = { Draft: 0, Submitted: 0, 'Under Review': 0, Returned: 0, Approved: 0 };
+
+    for (let i = 1; i < submissions.length; i++) {
+      if (submissions[i]) {
+        totalSubmissions++;
+        const status = submissions[i][11] || 'Draft';
+        if (status in submissionStatusCounts) submissionStatusCounts[status]++;
+      }
+    }
+
+    return {
+      success: true,
+      data: {
+        totalEmployees,
+        totalTasks,
+        statusCounts,
+        priorityCounts,
+        avgProgress,
+        overdueCount,
+        totalSubmissions,
+        submissionStatusCounts
+      }
+    };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
+
+// Import Excel file
+function importExcel(e) {
+  if (!checkPermission('admin')) {
+    return ContentService.createTextJsonOutput({
+      success: false,
+      error: 'Unauthorized - Administrator permission required'
+    }).setMimeType(ContentService.MIME_TYPE_JSON);
+  }
+
+  try {
+    const file = e.parameter.file;
+    const userEmail = getCurrentUser();
+
+    // In a real implementation, we would parse the uploaded Excel file
+    // For now, we'll simulate the import process
+
+    // Log action
+    logAction(userEmail, 'import', 'excel_import', 'Excel import initiated');
+
+    return {
+      success: true,
+      message: 'Excel import process started',
+      recordsPreview: [
+        { id: 'EMP-001', name: 'John Smith', email: 'john@company.com', company: 'TechCorp', department: 'Engineering', role: 'Employee' },
+        { id: 'EMP-002', name: 'Sarah Johnson', email: 'sarah@company.com', company: 'DataSys', department: 'Finance', role: 'Manager' }
+      ]
+    };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
+
+// Export report
+function exportReport(e) {
+  const format = e.parameter.format || 'excel';
+  const userEmail = getCurrentUser();
+  const userRole = getUserRole();
+
+  // In a real implementation, this would generate and return a file
+  // For now, we return export metadata
+
+  return {
+    success: true,
+    format,
+    message: `Report export initiated in ${format} format`,
+    downloadUrl: `/export?format=${format}&type=${e.parameter.type || 'weekly'}`
+  };
+}
+
+// Get audit log
+function getAuditLog(e) {
+  if (!SS_ID) return { success: false, error: 'Spreadsheet not configured' };
+
+  try {
+    const ss = SpreadApp.openByKey(SS_ID);
+    const auditSheet = ss.getSheetByName('AUDIT_LOG');
+    const auditData = auditSheet.getDataRange().getValues();
+
+    // Skip header
+    const entries = [];
+
+    for (let i = 1; i < auditData.length; i++) {
+      if (auditData[i]) {
+        entries.push({
+          id: auditData[i][0],
+          userEmail: auditData[i][1],
+          action: auditData[i][2],
+          recordId: auditData[i][3],
+          timestamp: auditData[i][4],
+          details: auditData[i][5]
+        });
+      }
+    }
+
+    // Filter by action if specified
+    const action = e.parameter.action;
+    if (action) {
+      const filtered = entries.filter(e => e.action === action);
+      return { success: true, entries: filtered };
+    }
+
+    // Return latest entries (last 50)
+    const recent = entries.slice(-50).reverse();
+    return { success: true, entries: recent };
+  } catch (e) {
+    return { success: false, error: e.message };
+  }
+}
+
+// Utility: Get user's department
+function getUserDepartment() {
+  if (!SS_ID) return '';
+
+  try {
+    const ss = SpreadApp.openByKey(SS_ID);
+    const usersSheet = ss.getSheetByName('USERS');
+    const deptsSheet = ss.getSheetByName('DEPARTMENTS');
+
+    const users = usersSheet.getDataRange().getValues();
+    const userEmail = getCurrentUser();
+
+    for (let i = 1; i < users.length; i++) {
+      if (users[i][0] === userEmail) {
+        return users[i][4] || ''; // Department column
+      }
+    }
+
+    // Check departments
+    const depts = deptsSheet.getDataRange().getValues();
+    for (let i = 1; i < depts.length; i++) {
+      if (depts[i] && depts[i][1] && depts[i][1].includes(userEmail)) {
+        return depts[i][1];
+      }
+    }
+
+    return '';
+  } catch (e) {
+    return '';
+  }
+}
