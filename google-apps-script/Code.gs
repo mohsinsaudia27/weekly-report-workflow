@@ -227,6 +227,38 @@ function doGet(e) {
       return getRecentTasks(e);
     case 'getDepartments':
       return getDepartments(e);
+    case 'getAllUsers':
+      return getAllUsersHandler(e);
+    case 'getUserByEmail':
+      return getUserByEmailHandler(e);
+    case 'createUser':
+      return createUserHandler(e);
+    case 'updateUser':
+      return updateUserHandler(e);
+    case 'deactivateUser':
+      return deactivateUserHandler(e);
+    case 'getAllCompanies':
+      return getAllCompaniesHandler(e);
+    case 'getCompanyById':
+      return getCompanyByIdHandler(e);
+    case 'createCompany':
+      return createCompanyHandler(e);
+    case 'updateCompany':
+      return updateCompanyHandler(e);
+    case 'deactivateCompany':
+      return deactivateCompanyHandler(e);
+    case 'getAllDepartments':
+      return getAllDepartmentsHandler(e);
+    case 'getDepartmentById':
+      return getDepartmentByIdHandler(e);
+    case 'createDepartment':
+      return createDepartmentHandler(e);
+    case 'updateDepartment':
+      return updateDepartmentHandler(e);
+    case 'deactivateDepartment':
+      return deactivateDepartmentHandler(e);
+    case 'getDepartmentsByCompany':
+      return getDepartmentsByCompanyHandler(e);
     case 'importExcel':
       return importExcel(e);
     case 'exportReport':
@@ -831,6 +863,7 @@ function authenticate(e) {
   let company = '';
   let department = '';
   let managerEmail = '';
+  let foundInSheet = false;
 
   try {
     const ss = SpreadsheetApp.openByKey(SS_ID);
@@ -843,12 +876,22 @@ function authenticate(e) {
           company = users[i][3] || '';
           department = users[i][4] || '';
           managerEmail = users[i][5] || '';
+          foundInSheet = true;
           break;
         }
       }
     }
   } catch (e) {
-    // User not in USERS sheet; still return auth info
+    // Spreadsheet not available; treat as unregistered
+  }
+
+  // Only registered users may log in
+  if (!foundInSheet) {
+    return ContentService.createTextOutput(JSON.stringify({
+      success: false,
+      authenticated: false,
+      error: 'Your Google account (' + userEmail + ') is not registered in the system. Contact an administrator.'
+    })).setMimeType(ContentService.MIME_TYPE_JSON);
   }
 
   logAction(userEmail, 'login', userEmail, 'User authenticated');
@@ -1137,5 +1180,174 @@ function getUserDepartment() {
     return '';
   } catch (e) {
     return '';
+  }
+}
+
+// ===== Handler wrappers for CRUD modules =====
+// These adapt module functions (which return raw values) into ContentService responses.
+
+function _json(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MIME_TYPE_JSON);
+}
+
+function getAllUsersHandler(e) {
+  try {
+    if (!checkPermission('admin')) return _json({ success: false, error: 'Unauthorized' });
+    const users = getAllUsers();
+    return _json({ success: true, users: users });
+  } catch (err) {
+    return _json({ success: false, error: err.message });
+  }
+}
+
+function getUserByEmailHandler(e) {
+  try {
+    const email = e.parameter?.email;
+    if (!email) return _json({ success: false, error: 'Email required' });
+    const user = getUserByEmail(email);
+    if (!user) return _json({ success: false, error: 'User not found' });
+    return _json({ success: true, user: user });
+  } catch (err) {
+    return _json({ success: false, error: err.message });
+  }
+}
+
+function createUserHandler(e) {
+  try {
+    const userData = JSON.parse(e.parameter?.data || '{}');
+    const result = createUser(userData);
+    return _json(result);
+  } catch (err) {
+    return _json({ success: false, error: err.message });
+  }
+}
+
+function updateUserHandler(e) {
+  try {
+    const userData = JSON.parse(e.parameter?.data || '{}');
+    const result = updateUser(userData);
+    return _json(result);
+  } catch (err) {
+    return _json({ success: false, error: err.message });
+  }
+}
+
+function deactivateUserHandler(e) {
+  try {
+    const email = e.parameter?.email;
+    const result = deactivateUser(email);
+    return _json(result);
+  } catch (err) {
+    return _json({ success: false, error: err.message });
+  }
+}
+
+function getAllCompaniesHandler(e) {
+  try {
+    const companies = getAllCompanies();
+    return _json({ success: true, companies: companies });
+  } catch (err) {
+    return _json({ success: false, error: err.message });
+  }
+}
+
+function getCompanyByIdHandler(e) {
+  try {
+    const companyId = e.parameter?.companyId;
+    const company = getCompanyById(companyId);
+    if (!company) return _json({ success: false, error: 'Company not found' });
+    return _json({ success: true, company: company });
+  } catch (err) {
+    return _json({ success: false, error: err.message });
+  }
+}
+
+function createCompanyHandler(e) {
+  try {
+    const companyData = JSON.parse(e.parameter?.data || '{}');
+    const result = createCompany(companyData);
+    return _json(result);
+  } catch (err) {
+    return _json({ success: false, error: err.message });
+  }
+}
+
+function updateCompanyHandler(e) {
+  try {
+    const companyData = JSON.parse(e.parameter?.data || '{}');
+    const result = updateCompany(companyData);
+    return _json(result);
+  } catch (err) {
+    return _json({ success: false, error: err.message });
+  }
+}
+
+function deactivateCompanyHandler(e) {
+  try {
+    const companyId = e.parameter?.companyId;
+    const result = deactivateCompany(companyId);
+    return _json(result);
+  } catch (err) {
+    return _json({ success: false, error: err.message });
+  }
+}
+
+function getAllDepartmentsHandler(e) {
+  try {
+    const departments = getAllDepartments();
+    return _json({ success: true, departments: departments });
+  } catch (err) {
+    return _json({ success: false, error: err.message });
+  }
+}
+
+function getDepartmentByIdHandler(e) {
+  try {
+    const deptId = e.parameter?.deptId;
+    const dept = getDepartmentById(deptId);
+    if (!dept) return _json({ success: false, error: 'Department not found' });
+    return _json({ success: true, department: dept });
+  } catch (err) {
+    return _json({ success: false, error: err.message });
+  }
+}
+
+function createDepartmentHandler(e) {
+  try {
+    const deptData = JSON.parse(e.parameter?.data || '{}');
+    const result = createDepartment(deptData);
+    return _json(result);
+  } catch (err) {
+    return _json({ success: false, error: err.message });
+  }
+}
+
+function updateDepartmentHandler(e) {
+  try {
+    const deptData = JSON.parse(e.parameter?.data || '{}');
+    const result = updateDepartment(deptData);
+    return _json(result);
+  } catch (err) {
+    return _json({ success: false, error: err.message });
+  }
+}
+
+function deactivateDepartmentHandler(e) {
+  try {
+    const deptId = e.parameter?.deptId;
+    const result = deactivateDepartment(deptId);
+    return _json(result);
+  } catch (err) {
+    return _json({ success: false, error: err.message });
+  }
+}
+
+function getDepartmentsByCompanyHandler(e) {
+  try {
+    const companyId = e.parameter?.companyId;
+    const departments = getDepartmentsByCompany(companyId);
+    return _json({ success: true, departments: departments });
+  } catch (err) {
+    return _json({ success: false, error: err.message });
   }
 }

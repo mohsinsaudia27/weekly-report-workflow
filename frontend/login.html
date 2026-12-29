@@ -22,21 +22,18 @@
                     <label class="form-label">Email Address <span class="text-danger">*</span></label>
                     <input type="email" class="form-control" id="loginEmail" placeholder="you@company.com" required>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Password <span class="text-danger">*</span></label>
-                    <input type="password" class="form-control" id="loginPassword" placeholder="••••••••" required>
-                </div>
-                <div class="mb-3 form-check">
-                    <input type="checkbox" class="form-check-input" id="loginRemember">
-                    <label class="form-check-label small" for="loginRemember">Remember me</label>
-                </div>
+                <p class="small text-muted mb-3">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Sign in with your company Google account email. Authentication is handled by Google Workspace — no password is required.
+                </p>
                 <button type="submit" id="loginBtn" class="btn btn-primary w-100 py-2">
                     <i class="fas fa-sign-in-alt me-2"></i>Sign In
                 </button>
             </form>
 
             <div class="text-center mt-4">
-                <p class="small text-muted">Demo accounts: admin@company.com / manager@company.com / employee@company.com</p>
+                <p class="small text-muted">Your Google account email must be registered in the system by an administrator.</p>
+                <p class="small text-muted">Sample accounts: admin@company.com, manager@company.com, john.smith@company.com, sarah.johnson@company.com, mike.brown@company.com</p>
             </div>
         </div>
     </div>
@@ -72,9 +69,8 @@
                 btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Signing in...';
 
                 const email = document.getElementById('loginEmail').value.trim();
-                const password = document.getElementById('loginPassword').value.trim();
 
-                const result = await App.api('authenticate', { email, password });
+                const result = await App.api('authenticate', { email });
 
                 if (result.success) {
                     App.setSession({
@@ -87,7 +83,7 @@
                         window.location.href = 'dashboard.html';
                     }, 600);
                 } else {
-                    showAlert(result.error || 'Invalid email or password.', true);
+                    showAlert(result.error || 'Email not registered or access denied.', true);
                     App.toast('Login failed. Please try again.', 'danger');
                     btn.disabled = false;
                     btn.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i> Sign In';
