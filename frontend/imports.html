@@ -7,23 +7,18 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .import-box { border: 2dashed #6c757d; border-radius: 8px; padding: 40px 20px; text-align: center; margin: 20px 0; transition: border-color 0.3s; }
-        .import-box:hover { border-color: var(--primary, #667eea); background: #f8f9fa; }
-        .import-box i { font-size: 3rem; margin-bottom: 15px; opacity: 0.5; }
-        .import-box:hover i { opacity: 1; }
-
-        .file-input { display: none; }
-        .custom-file-btn { padding: 12px 24px; background: var(--primary, #667eea); color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 0.875rem; }
-        .custom-file-btn:hover { background: var(--primary-dark, #5a67d8); }
-
-        .preview-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        .preview-table th, .preview-table td { border: 1px solid #e3e6e8; padding: 10px; text-align: left; }
-        .preview-table th { background: #f8f9fa; font-weight: 600; }
-
-        .validation-error { color: #dc3545; font-size: 0.875rem; margin-top: 5px; }
-        .validation-error.valid { color: #28a745; }
-
-        .import-summary { background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0; }
+        .file-upload-area { border: 2px dashed #ccc; border-radius: 8px; padding: 30px; text-align: center; margin: 20px 0; transition: all 0.3s ease; }
+        .file-upload-area:hover { border-color: #4f46e5; background: #f8f9fa; }
+        .file-upload-area.drag-over { border-color: #4f46e5; background: #eef2ff; }
+        .action-badge { padding: 2px 6px; background: #e9ecef; border-radius: 4px; font-size: 0.7rem; text-transform: uppercase; margin-right: 4px; }
+        .progress-bar-sm { height: 8px; }
+        .modal-content { border-radius: 8px; }
+        .modal-footer { border-top: 1px solid #e3e6e8; }
+        .no-results { text-align: center; padding: 40px 20px; color: #6c757d; }
+        .validation-error { color: #dc3545; font-size: 0.8rem; margin-top: 4px; display: block; }
+        .validation-success { color: #198754; font-size: 0.8rem; margin-top: 4px; display: block; }
+        .stat-card { background: #f8f9fa; border: none; border-radius: 8px; padding: 20px; text-align: center; margin-bottom: 20px; }
+        .table-preview th, .table-preview td { padding: 8px 4px; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
     </style>
 </head>
 <body>
@@ -33,17 +28,33 @@
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse" id="navbarnav">
+            <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
                         <a class="nav-link" href="dashboard.html">Dashboard</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link active" href="imports.html">Imports</a>
+                        <a class="nav-link active" href="imports.html">Excel Import</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="reports.html">Reports</a>
+                        <a class="nav-link" href="weekly-report.html">Weekly Report</a>
                     </li>
+                    <?php if (isset($_SESSION['userRole']) && in_array($_SESSION['userRole'], ['manager', 'admin'])): ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="team-reports.html">Team Reports</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="reports.html">Reports & Export</a>
+                    </li>
+                    <?php endif; ?>
+                    <?php if ($_SESSION['userRole'] === 'admin'): ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="employees.html">Employee Management</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="departments.html">Department Management</a>
+                    </li>
+                    <?php endif; ?>
                 </ul>
             </div>
         </div>
@@ -52,7 +63,7 @@
     <div class="container-fluid">
         <div class="row">
             <div class="col-md-2 sidebar py-3">
-                <h4 class="text-center mb-4"><i class="fas fa-upload me-2"></i>WMS</h4>
+                <h4 class="text-center mb-4"><i class="fas fa-history me-2"></i>WMS</h4>
                 <nav>
                     <ul class="nav flex-column">
                         <li class="nav-item">
@@ -61,75 +72,132 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="imports.html" class="nav-link active">
-                                <i class="fas fa-upload"></i> Import
+                            <a href="tasks.html" class="nav-link">
+                                <i class="fas fa-list"></i> My Tasks
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="weekly-report.html" class="nav-link">
+                                <i class="fas fa-file-alt"></i> Weekly Report
+                            </a>
+                        </li>
+                        <?php if (isset($_SESSION['userRole']) && in_array($_SESSION['userRole'], ['manager', 'admin'])): ?>
+                        <li class="nav-item">
+                            <a href="team-reports.html" class="nav-link">
+                                <i class="fa fa-users-meet"></i> Team Reports
                             </a>
                         </li>
                         <li class="nav-item">
                             <a href="reports.html" class="nav-link">
-                                <i class="fas fa-file-export"></i> Reports
+                                <i class="fas fa-chart-bar"></i> Reports & Export
                             </a>
                         </li>
+                        <?php endif; ?>
+                        <?php if ($_SESSION['userRole'] === 'admin'): ?>
+                        <li class="nav-item">
+                            <a href="employees.html" class="nav-link">
+                                <i class="fa fa-users"></i> Employee Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="departments.html" class="nav-link">
+                                <i class="fa fa-folder"></i> Department Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="imports.html" class="nav-link active">
+                                <i class="fas fa-upload"></i> Excel Import
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="audit-log.html" class="nav-link">
+                                <i class="fa fa-history"></i> Audit Log
+                            </a>
+                        </li>
+                        <?php endif; ?>
                     </ul>
                 </nav>
             </div>
 
             <div class="col-md-10 main-content p-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2><i class="fas fa-upload me-2"></i>Excel Import</h2>
-                    <small class="text-muted">Upload employee Excel files to populate the system</small>
+                <?php if (!isset($_SESSION['userEmail'])): ?>
+                <div class="alert alert-warning">
+                    <h4><i class="fas fa-exclamation-triangle me-2"></i>Access Denied</h4>
+                    <p>Please login first to access this page.</p>
+                    <button class="btn btn-primary mt-3" onclick="window.location.href='login.html'">Go to Login</button>
+                </div>
+                <?php else: ?>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="fas fa-upload me-2"></i>Excel/CSV Import</h2>
+                    <span class="badge bg-secondary">Admin only</span>
                 </div>
 
                 <!-- Import Section -->
-                <div class="import-box" id="importBox">
-                    <i class="fas fa-cloud-arrow-up"></i>
-                    <h5>Upload Employee Excel File</h5>
-                    <p class="text-muted small">Select an Excel file (.xlsx or .csv) to import employee data</p>
-                    <input type="file" class="file-input" id="excelFile" accept=".xlsx,.csv">
-                    <label for="excelFile" class="custom-file-btn"><i class="fas fa-folder-upload me-2"></i>Browse File</label>
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>Upload Excel/CSV File</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted small mb-3">Upload existing employee Excel workbooks or CSV files to import into the system.</p>
+
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <i class="fas fa-cloud-upload fa-3x mb-3 text-secondary"></i>
+                            <p>Click or drag & drop files here</p>
+                            <p class="text-muted small">Supported formats: .xlsx, .xls, .csv</p>
+                            <input type="file" id="excelFileInput" accept=".xlsx,.xls,csv" style="display: none;">
+                        </div>
+
+                        <div class="mt-3">
+                            <button class="btn btn-primary me-2" id="browseBtn">Browse File</button>
+                        </div>
+
+                        <div id="importStatus" class="mt-3"></div>
+                    </div>
                 </div>
 
-                <div id="importSection" style="display: none;">
-                    <div class="import-summary mb-3">
-                        <h6>Import Summary</h6>
-                        <div class="row g-2">
-                            <div class="col-6"><strong>Total Records:</strong> <span id="totalRecords">0</span></div>
-                            <div class="col-6"><strong>Valid Records:</strong> <span id="validRecords">0</span></div>
+                <!-- Preview Section -->
+                <div id="previewSection" class="card" style="display: none;">
+                    <div class="card-header">
+                        <h5>Import Preview</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-preview mb-0" id="previewTable">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Employee Email</th>
+                                        <th>Employee Name</th>
+                                        <th>Company</th>
+                                        <th>Department</th>
+                                        <th>Task Title</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Preview rows will be added here -->
+                                </tbody>
+                            </table>
                         </div>
-                    </div>
-
-                    <div class="preview-section">
-                        <h6>Data Preview</h6>
-                        <table class="preview-table">
-                            <thead>
-                                <tr>
-                                    <th>Employee ID</th>
-                                    <th>Name</th>
-                                    <th>Email</th>
-                                    <th>Company</th>
-                                    <th>Department</th>
-                                    <th>Role</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="previewBody">
-                                <!-- Preview rows will be inserted here -->
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="validation-errors mb-3">
-                        <h6>Validation Errors <span id="errorCount" class="text-danger">0</span></h6>
-                        <div id="errorList">
-                            <!-- Error items will be inserted here -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small>Total rows: <span id="previewRowCount">0</span></small>
+                            <button class="btn btn-sm btn-primary" id="confirmImportBtn" style="display: none;">Confirm Import</button>
                         </div>
-                    </div>
-
-                    <div class="text-end">
-                        <button class="btn btn-secondary me-2" data-bs-dismiss="modal">Cancel</button>
-                        <button class="btn btn-primary" id="confirmImport">Confirm Import</button>
                     </div>
                 </div>
+
+                <!-- Validation Errors -->
+                <div id="validationErrors" class="card" style="display: none; margin-top: 20px;">
+                    <div class="card-header">
+                        <h5>Validation Errors</h5>
+                    </div>
+                    <div class="card-body" id="validationErrorsBody">
+                        <!-- Errors will be listed here -->
+                    </div>
+                </div>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -137,73 +205,216 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // Initialize import page
-            const importBox = document.getElementById('importBox');
-            const importSection = document.getElementById('importSection');
-            const excelFile = document.getElementById('excelFile');
+            initLayout('Excel Import');
+            setupFileDrop();
 
-            if (excelFile) {
-                excelFile.addEventListener('change', function(e) {
-                    const file = e.target.files[0];
-                    if (!file) return;
-
-                    // In production, this would read the Excel file
-                    showImportPreview(file);
+            // Handle browse button
+            const browseBtn = document.getElementById('browseBtn');
+            const fileInput = document.getElementById('excelFileInput');
+            if (browseBtn && fileInput) {
+                browseBtn.addEventListener('click', function() {
+                    fileInput.click();
                 });
             }
-        });
 
-        function showImportPreview(file) {
-            // Hide import box, show import section
-            if (importBox) importBox.style.display = 'none';
-            if (importSection) importSection.style.display = 'block';
-
-            // Show sample preview data
-            const previewBody = document.getElementById('previewBody');
-            if (previewBody) {
-                previewBody.innerHTML = `
-                    <tr>
-                        <td>EMP-001</td>
-                        <td>John Smith</td>
-                        <td>john.smith@company.com</td>
-                        <td>TechCorp</td>
-                        <td>Engineering</td>
-                        <td>Employee</td>
-                        <td>Active</td>
-                    </tr>
-                    <tr>
-                        <td>EMP-002</td>
-                        <td>Sarah Johnson</td>
-                        <td>sarah.johnson@company.com</td>
-                        <td>DataSys</td>
-                        <td>Finance</td>
-                        <td>Manager</td>
-                        <td>Active</td>
-                    </tr>
-                `;
+            // Handle file selection
+            if (fileInput) {
+                fileInput.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        processImportFile(file);
+                    }
+                });
             }
 
-            // Show sample validation
-            const errorList = document.getElementById('errorList');
-            const errorCount = document.getElementById('errorCount');
-            if (errorList && errorCount) {
-                errorList.innerHTML = `
-                    <div class="validation-error valid">EMP-003: Duplicate employee ID found</div>
-                    <div class="validation-error">EMP-004: Missing required field - Department</div>
-                `;
-                errorCount.textContent = '2';
+            // Highlight current page
+            highlightCurrentPage();
+        });
+
+        // Highlight current page
+        function highlightCurrentPage() {
+            const currentPage = window.location.pathname.split('/').pop();
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === currentPage) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        function setupFileDrop() {
+            const fileUploadArea = document.getElementById('fileUploadArea');
+            const fileInput = document.getElementById('excelFileInput');
+            const browseBtn = document.getElementById('browseBtn');
+
+            if (fileUploadArea && fileInput && browseBtn) {
+                // Browse button click
+                browseBtn.addEventListener('click', () => fileInput.click());
+
+                // File input change
+                fileInput.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        processImportFile(file);
+                    }
+                });
             }
         }
 
-        function confirmImport() {
-            // In production, this would validate and save to Google Sheets
-            showAlert('Import completed successfully! 15 records imported.', 'success');
+        async function processImportFile(file) {
+            const importStatus = document.getElementById('importStatus');
+            const previewSection = document.getElementById('previewSection');
+            const validationErrors = document.getElementById('validationErrors');
+            const confirmImportBtn = document.getElementById('confirmImportBtn');
+            const previewTable = document.getElementById('previewTable');
 
-            // Reset form
-            const importBox = document.getElementById('importBox');
-            const importSection = document.getElementById('importSection');
-            if (importBox) importBox.style.display = 'block';
-            if (importSection) importSection.style.display = 'none';
+            if (!importStatus || !previewSection || !validationErrors || !confirmImportBtn || !previewTable) return;
+
+            // Show loading state
+            importStatus.innerHTML = '<div class="loading-spinner"><div class="spinner-border text-primary" role="status"></div></div>';
+            importStatus.className = 'mt-3';
+            previewSection.style.display = 'none';
+            validationErrors.style.display = 'none';
+            confirmImportBtn.style.display = 'none';
+
+            try {
+                // Parse the file using backend
+                const result = await App.api('parseExcelFile', { file: file });
+
+                if (!result || !result.success || !result.records || result.records.length === 0) {
+                    App.toast('No records found in the file', 'error');
+                    resetImportState();
+                    return;
+                }
+
+                // Validate records using backend
+                const validationResult = await App.api('validateImportRecords', { records: result.records });
+
+                if (validationResult.success) {
+                    // Show preview of valid records
+                    displayImportPreview(validationResult.validRecords, previewTable);
+
+                    // Show errors if any
+                    if (validationResult.errors && validationResult.errors.length > 0) {
+                        displayValidationErrors(validationResult.errors, validationErrors);
+                        validationErrors.style.display = 'block';
+                    } else {
+                        validationErrors.style.display = 'none';
+                    }
+
+                    // Show confirm button if there are valid records
+                    if (validationResult.validRecords && validationResult.validRecords.length > 0) {
+                        confirmImportBtn.style.display = 'block';
+                    }
+
+                    previewSection.style.display = 'block';
+                } else {
+                    App.toast('Validation error: ' + (validationResult.error || 'Unknown error'), 'error');
+                    resetImportState();
+                }
+            } catch (err) {
+                console.error('Error processing import file:', err);
+                App.toast('Error processing file. Please try again.', 'error');
+                resetImportState();
+            }
+        }
+
+        function displayImportPreview(records, tableElement) {
+            if (!records || records.length === 0) {
+                tableElement.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="text-center">No valid records found.</td>
+                    </tr>
+                `;
+                document.getElementById('previewRowCount').textContent = '0';
+                return;
+            }
+
+            let html = '';
+            let rowCount = 0;
+
+            records.forEach((record, index) => {
+                rowCount++;
+                const priorityClass = record.priority && record.priority.toLowerCase() === 'critical' ? 'danger' :
+                                      record.priority && record.priority.toLowerCase() === 'high' ? 'warning' :
+                                      record.priority && record.priority.toLowerCase() === 'medium' ? 'secondary' : 'success';
+                const statusClass = record.status && record.status.toLowerCase().includes('completed') ? 'success' :
+                                    record.status && record.status.toLowerCase().includes('pending') ? 'warning' : 'secondary';
+
+                html += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${escapeHtml(record.employeeEmail || '')}</td>
+                    <td>${escapeHtml(record.employeeName || '')}</td>
+                    <td>${escapeHtml(record.company || '')}</td>
+                    <td>${escapeHtml(record.department || '')}</td>
+                    <td>${escapeHtml(record.taskTitle || '')}</td>
+                    <td><span class="badge bg-${priorityClass}">${record.priority || 'Medium'}</span></td>
+                    <td><span class="badge bg-${statusClass}">${record.status || 'Not Started'}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary">Include</button>
+                    </td>
+                </tr>`;
+            });
+
+            tableElement.innerHTML = html;
+            document.getElementById('previewRowCount').textContent = rowCount;
+        }
+
+        function displayValidationErrors(errors, containerElement) {
+            if (!errors || errors.length === 0) {
+                containerElement.innerHTML = '<p class="text-muted">No validation errors.</p>';
+                return;
+            }
+
+            let html = '';
+            errors.forEach((error, index) => {
+                html += `<div class="validation-error">Row ${index + 1}: ${escapeHtml(error.message || error)}</div>`;
+            });
+
+            containerElement.innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Handle confirm import
+        const confirmImportBtn = document.getElementById('confirmImportBtn');
+        if (confirmImportBtn) {
+            confirmImportBtn.addEventListener('click', async function() {
+                App.toast('Import confirmed - records will be saved', 'success');
+
+                // Save the records to Google Sheets
+                const result = await App.api('saveRecordsToSheets', { force: true });
+                if (result.success) {
+                    App.toast('Records imported successfully', 'success');
+                    resetImportState();
+                    // Refresh the page or relevant section
+                    setTimeout(() => {
+                        window.location.href = 'imports.html';
+                    }, 1500);
+                } else {
+                    App.toast('Error saving records: ' + (result.error || 'Unknown error'), 'error');
+                }
+            });
+        }
+
+        function resetImportState() {
+            const previewSection = document.getElementById('previewSection');
+            const validationErrors = document.getElementById('validationErrors');
+            const confirmImportBtn = document.getElementById('confirmImportBtn');
+            const importStatus = document.getElementById('importStatus');
+
+            if (previewSection) previewSection.style.display = 'none';
+            if (validationErrors) validationErrors.style.display = 'none';
+            if (confirmImportBtn) confirmImportBtn.style.display = 'none';
+            if (importStatus) {
+                importStatus.innerHTML = '';
+                importStatus.className = 'mt-3';
+            }
         }
     </script>
 </body>

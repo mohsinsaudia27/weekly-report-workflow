@@ -7,14 +7,14 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .department-card { border: 1px solid #e3e6e8; border-radius: 8px; padding: 20px; margin-bottom: 15px; background: white; transition: box-shadow 0.2s; }
-        .department-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .department-card.admin { border-left: 4px var(--primary, #667eea) solid; }
-
-        .department-name { font-size: 1.1rem; font-weight: bold; }
-        .department-employee-count { font-size: 0.875rem; color: #6c757d; }
-
-        .action-btns .btn { margin-right: 5px; margin-bottom: 5px; }
+        .card { margin-bottom: 20px; border: none; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .card-header { background: #f8f9fa; border-bottom: 1px solid #e3e6e8; border-radius: 8px 8px 0 0; padding: 15px 20px; }
+        .card-body { padding: 20px; }
+        .form-label { font-weight: 500; color: #495057; }
+        .department-row { cursor: pointer; transition: background 0.2s; }
+        .department-row:hover { background: #f8f9fa; }
+        .department-row.active { background: #e3f2fd; }
+        .badge-small { font-size: 0.75rem; padding: 3px 6px; }
     </style>
 </head>
 <body>
@@ -24,17 +24,42 @@
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse" id="navbarnav">
+            <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
                         <a class="nav-link" href="dashboard.html">Dashboard</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link active" href="employees.html">Employees</a>
+                        <a class="nav-link active" href="tasks.html">My Tasks</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="departments.html">Departments</a>
+                        <a class="nav-link" href="weekly-report.html">Weekly Report</a>
                     </li>
+                    <?php if (isset($_SESSION['userRole']) && in_array($_SESSION['userRole'], ['manager', 'admin'])): ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="team-reports.html">Team Reports</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="reports.html">Reports & Export</a>
+                    </li>
+                    <?php endif; ?>
+                    <?php if ($_SESSION['userRole'] === 'admin'): ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="employees.html">Employee Management</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="companies.html">Company Management</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="departments.html">Department Management</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="imports.html">Excel Import</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="audit-log.html">Audit Log</a>
+                    </li>
+                    <?php endif; ?>
                 </ul>
             </div>
         </div>
@@ -52,58 +77,79 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a href="tasks.html" class="nav-link">
+                                <i class="fas fa-list"></i> My Tasks
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="weekly-report.html" class="nav-link">
+                                <i class="fas fa-file-alt"></i> Weekly Report
+                            </a>
+                        </li>
+                        <?php if (isset($_SESSION['userRole']) && in_array($_SESSION['userRole'], ['manager', 'admin'])): ?>
+                        <li class="nav-item">
+                            <a href="team-reports.html" class="nav-link">
+                                <i class="fas fa-users-meet"></i> Team Reports
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="reports.html" class="nav-link">
+                                <i class="fas fa-chart-bar"></i> Reports & Export
+                            </a>
+                        </li>
+                        <?php endif; ?>
+                        <?php if ($_SESSION['userRole'] === 'admin'): ?>
+                        <li class="nav-item">
                             <a href="employees.html" class="nav-link">
-                                <i class="fas fa-users"></i> Employees
+                                <i class="fas fa-users"></i> Employee Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="companies.html" class="nav-link">
+                                <i class="fas fa-building"></i> Company Management
                             </a>
                         </li>
                         <li class="nav-item">
                             <a href="departments.html" class="nav-link active">
-                                <i class="fas fa-folder"></i> Departments
+                                <i class="fas fa-folder"></i> Department Management
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a href="imports.html" class="nav-link">
+                                <i class="fas fa-upload"></i> Excel Import
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="audit-log.html" class="nav-link">
+                                <i class="fas fa-history"></i> Audit Log
+                            </a>
+                        </li>
+                        <?php endif; ?>
                     </ul>
                 </nav>
             </div>
 
             <div class="col-md-10 main-content p-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-4">
                     <h2><i class="fas fa-folder me-2"></i>Department Management</h2>
                     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addDepartmentModal">
-                        <i class="fas fa-folder-plus me-2"></i> Add Department
+                        <i class="fas fa-user-plus me-2"></i> Add Department
                     </button>
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover align-middle">
                         <thead>
                             <tr>
+                                <th>#</th>
                                 <th>Department Name</th>
-                                <th>Employees</th>
                                 <th>Company</th>
-                                <th>Status</th>
+                                <th>Manager</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr>
-                                <td>Engineering</td>
-                                <td>8</td>
-                                <td>TechCorp</td>
-                                <td><span class="badge bg-success">Active</span></td>
-                                <td>
-                                    <button class="btn btn-sm btn-outline-primary">Edit</button>
-                                    <button class="btn btn-sm btn-outline-danger">Delete</button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>Finance</td>
-                                <td>5</td>
-                                <td>DataSys</td>
-                                <td><span class="badge bg-secondary">Inactive</span></td>
-                                <td>
-                                    <button class="btn btn-sm btn-outline-primary">Activate</button>
-                                </td>
-                            </tr>
+                        <tbody id="departmentsTable">
+                            <!-- Departments will be loaded here -->
                         </tbody>
                     </table>
                 </div>
@@ -115,36 +161,31 @@
     <div class="modal fade" id="addDepartmentModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title"><i class="fas fa-folder-plus me-2"></i>Add New Department</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form>
+                <form id="departmentForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-folder me-2"></i>Add New Department</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="departmentId" name="departmentId">
                         <div class="mb-3">
-                            <label class="form-label small">Department Name <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" required>
+                            <label class="form-label">Department Name</label>
+                            <input type="text" class="form-control" id="departmentName" name="departmentName" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small">Company</label>
-                            <select class="form-select">
-                                <option value="">Select Company</option>
-                                <option value="TechCorp">TechCorp</option>
-                                <option value="DataSys">DataSys</option>
-                            </select>
+                            <label class="form-label">Company</label>
+                            <input type="text" class="form-control" id="departmentCompany" name="departmentCompany" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small">Manager</label>
-                            <select class="form-select">
-                                <option value="">None</option>
-                            </select>
+                            <label class="form-label">Manager Email</label>
+                            <input type="email" class="form-control" id="departmentManagerEmail" name="departmentManagerEmail">
                         </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" form="addDepartmentForm" class="btn btn-primary">Save Department</button>
-                </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Department</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -152,7 +193,132 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // Initialize department management page
+            initLayout();
+            loadDepartments();
+        });
+
+        // Highlight current page
+        function highlightCurrentPage() {
+            const currentPage = window.location.pathname.split('/').pop();
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === currentPage) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        // Load departments from backend
+        async function loadDepartments() {
+            highlightCurrentPage();
+
+            const result = await App.api('getAllDepartments');
+
+            if (result.success && result.departments) {
+                let html = '';
+                result.departments.forEach((department, index) => {
+                    html += `
+                    <tr class="department-row" data-id="${department.id}">
+                        <td>${index + 1}</td>
+                        <td>${escapeHtml(department.name)}</td>
+                        <td>${escapeHtml(department.companyName || 'N/A')}</td>
+                        <td>${escapeHtml(department.managerEmail || 'N/A')}</td>
+                        <td>
+                            ${getSession('userRole') === 'admin' ? `<button class="btn btn-sm btn-outline-primary me-2" onclick="viewDepartment('${department.id}')">View</button>` : ''}
+                            ${getSession('userRole') === 'admin' ? `<button class="btn btn-sm btn-outline-secondary" onclick="editDepartment('${department.id}')">Edit</button>` : ''}
+                            ${getSession('userRole') === 'admin' ? `<button class="btn btn-sm btn-outline-danger" onclick="deleteDepartment('${department.id}')">Delete</button>` : ''}
+                        </td>
+                    </tr>`;
+                });
+
+                document.getElementById('departmentsTable').innerHTML = html || `<tr><td colspan="5" class="text-center py-4">No departments found.</td></tr>`;
+            } else {
+                showToast('error', result.error || 'Failed to load departments');
+                document.getElementById('departmentsTable').innerHTML = `<tr><td colspan="5" class="text-center py-4">Error loading departments.</td></tr>`;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        window.viewDepartment = function(id) {
+            const result = App.api('getDepartmentById', { id });
+            if (result.success && result.department) {
+                const department = result.department;
+                const fields = [
+                    ['Department Name', department.name],
+                    ['Company', department.companyName || 'N/A'],
+                    ['Manager Email', department.managerEmail || 'N/A'],
+                    ['Created Date', department.createdDate || 'N/A']
+                ];
+
+                let html = '<h5>Department Details</h5><dl class="row">';
+                fields.forEach(field => {
+                    html += `<div class="col-sm-3"><dt class="text-truncate">${field[0]}</dt></div><div class="col-sm-9"><dd class="text-truncate">${escapeHtml(field[1])}</dd></div>`;
+                });
+                html += '</dl>';
+
+                showToast('info', 'Department details viewed');
+                document.getElementById('viewDepartmentDetails').innerHTML = html;
+            }
+        };
+
+        window.editDepartment = function(id) {
+            const result = App.api('getDepartmentById', { id });
+            if (result.success && result.department) {
+                const department = result.department;
+                document.getElementById('departmentId').value = department.id;
+                document.getElementById('departmentName').value = department.name;
+                document.getElementById('departmentCompany').value = department.companyName || '';
+                document.getElementById('departmentManagerEmail').value = department.managerEmail || '';
+                $('#addDepartmentModal').modal('show');
+            }
+        };
+
+        window.deleteDepartment = function(id) {
+            if (confirm('Are you sure you want to deactivate this department?')) {
+                const result = App.api('deactivateDepartment', { id });
+                if (result.success) {
+                    showToast('success', 'Department deactivated successfully');
+                    loadDepartments();
+                } else {
+                    showToast('error', result.error || 'Failed to deactivate department');
+                }
+            }
+        };
+
+        // Add/Edit department form handling
+        document.getElementById('departmentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const departmentId = document.getElementById('departmentId').value;
+            const formData = {
+                name: document.getElementById('departmentName').value,
+                company: document.getElementById('departmentCompany').value,
+                managerEmail: document.getElementById('departmentManagerEmail').value
+            };
+
+            try {
+                let result;
+                if (departmentId) {
+                    result = await App.api('updateDepartment', formData);
+                } else {
+                    result = await App.api('createDepartment', formData);
+                }
+
+                if (result.success) {
+                    showToast('success', departmentId ? 'Department updated successfully' : 'Department added successfully');
+                    $('#addDepartmentModal').modal('hide');
+                    loadDepartments();
+                } else {
+                    showToast('error', result.error || 'Failed to save department');
+                }
+            } catch (e) {
+                showToast('error', 'Error saving department: ' + e.message);
+            }
         });
     </script>
 </body>

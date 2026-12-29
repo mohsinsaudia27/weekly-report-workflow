@@ -2,24 +2,22 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" "width=device-width, initial-scale=1.0">
-    <title>Employee Weekly Task Reporting System - Audit History</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Weekly Task Reporting System - Audit Log</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .audit-card { border: 1px solid #e3e6e8; border-radius: 8px; padding: 20px; margin-bottom: 20px; background: white; }
-        .audit-card-header { display: flex; justify-content: space-between; align-items: flex-start; }
-        .audit-card h5 { margin: 0; font-size: 0.875rem; }
-        .audit-card .timestamp { font-size: 0.75rem; color: #6c757d; }
-        .audit-card .user { font-size: 0.75rem; color: #6c757d; }
-
-        .action-badge { padding: 3px 8px; background: #e9ecef; border-radius: 4px; font-size: 0.7rem; text-transform: uppercase; }
-        .action-login { background: #e3f2fd; color: #1565c0; }
-        .action-task { background: #f3e5f5; color: #7b1fa2; }
-        .action-import { background: #fff3e0; color: #ef6c00; }
-        .action-export { background: #e8f5e9; color: #2e7d32; }
-
-        .no-audit { text-align: center; padding: 40px 20px; color: #6c757d; }
+        .audit-entry { padding: 15px; border-bottom: 1px solid #e3e6e8; transition: background 0.2s; margin-bottom: 10px; }
+        .audit-entry:hover { background: #f8f9fa; }
+        .audit-entry:last-child { border-bottom: none; margin-bottom: 0; }
+        .audit-action { font-weight: 500; color: #495057; }
+        .audit-time { font-size: 0.85rem; color: #6c757d; }
+        .audit-record { color: #6c757d; font-size: 0.85rem; }
+        .audit-details { font-size: 0.75rem; color: #856404; background: #fff8e1; padding: 8px 12px; border-radius: 4px; margin-top: 8px; display: none; }
+        .audit-entry.expanded .audit-details { display: block; }
+        .no-results { text-align: center; padding: 40px 20px; color: #6c757d; }
+        .stat-card { background: #f8f9fa; border: none; border-radius: 8px; padding: 20px; text-align: center; }
+        .stat-card h3 { font-size: 2rem; margin: 10px 0; }
     </style>
 </head>
 <body>
@@ -29,17 +27,36 @@
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse" id="navbarnav">
+            <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
                         <a class="nav-link" href="dashboard.html">Dashboard</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link active" href="audit-log.html">Audit History</a>
+                        <a class="nav-link active" href="audit-log.html">Audit Log</a>
+                    </li>
+                    <?php if (isset($_SESSION['userRole']) && in_array($_SESSION['userRole'], ['manager', 'admin'])): ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="team-reports.html">Team Reports</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="reports.html">Reports</a>
+                        <a class="nav-link" href="reports.html">Reports & Export</a>
                     </li>
+                    <?php endif; ?>
+                    <?php if ($_SESSION['userRole'] === 'admin'): ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="employees.html">Employee Management</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="companies.html">Company Management</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="departments.html">Department Management</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="imports.html">Excel Import</a>
+                    </li>
+                    <?php endif; ?>
                 </ul>
             </div>
         </div>
@@ -57,49 +74,102 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="audit-log.html" class="nav-link active">
-                                <i class="fas fa-history"></i> Audit
+                            <a href="tasks.html" class="nav-link">
+                                <i class="fas fa-list"></i> My Tasks
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="weekly-report.html" class="nav-link">
+                                <i class="fas fa-file-alt"></i> Weekly Report
+                            </a>
+                        </li>
+                        <?php if (isset($_SESSION['userRole']) && in_array($_SESSION['userRole'], ['manager', 'admin'])): ?>
+                        <li class="nav-item">
+                            <a href="team-reports.html" class="nav-link">
+                                <i class="fas fa-users-meet"></i> Team Reports
                             </a>
                         </li>
                         <li class="nav-item">
                             <a href="reports.html" class="nav-link">
-                                <i class="fas fa-file"></i> Reports
+                                <i class="fas fa-chart-bar"></i> Reports & Export
                             </a>
                         </li>
+                        <?php endif; ?>
+                        <?php if ($_SESSION['userRole'] === 'admin'): ?>
+                        <li class="nav-item">
+                            <a href="employees.html" class="nav-link">
+                                <i class="fas fa-users"></i> Employee Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="companies.html" class="nav-link">
+                                <i class="fas fa-building"></i> Company Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="departments.html" class="nav-link">
+                                <i class="fas fa-folder"></i> Department Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="imports.html" class="nav-link">
+                                <i class="fas fa-upload"></i> Excel Import
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="audit-log.html" class="nav-link active">
+                                <i class="fas fa-history"></i> Audit Log
+                            </a>
+                        </li>
+                        <?php endif; ?>
                     </ul>
                 </nav>
             </div>
 
             <div class="col-md-10 main-content p-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2><i class="fas fa-history me-2"></i>Audit History</h2>
-                    <small class="text-muted">System operation log</small>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="fas fa-history me-2"></i>Audit Log</h2>
+                    <span class="badge bg-secondary">All roles</span>
                 </div>
 
-                <div class="filter-section mb-4">
-                    <div class="row g-3">
-                        <div class="col-sm-3">
-                            <select class="form-select">
-                                <option value="">All Actions</option>
-                                <option value="login">Login</option>
-                                <option value="task_create">Task Creation</option>
-                                <option value="task_update">Task Update</option>
-                                <option value="report_submit">Report Submission</option>
-                                <option value="report_approve">Report Approval</option>
-                                <option value="import">Excel Import</option>
-                                <option value="export">Data Export</option>
-                            </select>
-                        </div>
-                        <div class="col-sm-3">
-                            <select class="form-select">
-                                <option value="">All Users</option>
-                            </select>
-                        </div>
-                        <div class="col-sm-3">
-                            <input type="text" class="form-control" placeholder="Search...">
-                        </div>
-                        <div class="col-sm-3">
-                            <button class="btn btn-link text-secondary small">Filter</button>
+                <!-- Filter Section -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>Filters</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-sm-3">
+                                <select id="logActionFilter" class="form-select">
+                                    <option value="">All Actions</option>
+                                    <option value="login">Login</option>
+                                    <option value="report_submit">Report Submit</option>
+                                    <option value="report_approve">Report Approve</option>
+                                    <option value="report_return">Report Return</option>
+                                    <option value="user_create">User Create</option>
+                                    <option value="user_update">User Update</option>
+                                    <option value="user_deactivate">User Deactivate</option>
+                                    <option value="company_create">Company Create</option>
+                                    <option value="company_delete">Company Delete</option>
+                                    <option value="department_create">Department Create</option>
+                                    <option value="department_delete">Department Delete</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <select id="logUserFilter" class="form-select">
+                                    <option value="">All Users</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <select id="logDateFilter" class="form-select">
+                                    <option value="">All Dates</option>
+                                    <option value="Today">Today</option>
+                                    <option value="This Week">This Week</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <button class="btn btn-outline-primary w-100" onclick="clearFilters()">Clear Filters</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -107,15 +177,46 @@
                 <!-- Audit Entries -->
                 <div id="auditEntries">
                     <!-- Audit entries will be loaded here -->
-                    <div class="no-audit">
-                        <i class="fas fa-folder-open me-2"></i>
+                    <div class="no-results">
+                        <i class="fas fa-folder me-2"></i>
                         <p>No audit entries found.</p>
                     </div>
                 </div>
 
-                <!-- Export Audit Button -->
-                <div class="mt-4">
-                    <button class="btn btn-outline-primary">Export Audit Log</button>
+                <!-- Audit Statistics -->
+                <div class="row mt-4">
+                    <div class="col-md-3">
+                        <div class="card text-center stat-card">
+                            <div class="card-body">
+                                <h3 id="logTotalEntries">0</h3>
+                                <p class="card-text">Total Entries</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center stat-card">
+                            <div class="card-body">
+                                <h3 id="logLoginEntries">0</h3>
+                                <p class="card-text">Logins</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center stat-card">
+                            <div class="card-body">
+                                <h3 id="logReportEntries">0</h3>
+                                <p class="card-text">Report Actions</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center stat-card">
+                            <div class="card-body">
+                                <h3 id="logUserEntries">0</h3>
+                                <p class="card-text">User Actions</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -124,63 +225,163 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            loadAuditEntries();
+            initLayout();
+            loadAuditLog();
         });
 
-        function loadAuditEntries() {
+        // Highlight current page
+        function highlightCurrentPage() {
+            const currentPage = window.location.pathname.split('/').pop();
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === currentPage) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        // Load audit log from backend
+        async function loadAuditLog() {
+            highlightCurrentPage();
+
+            try {
+                const result = await App.api('getAuditLog');
+
+                if (result.success && result.entries) {
+                    const userEmail = getSession('userEmail');
+                    const userRole = getSession('userRole');
+
+                    // Apply filters
+                    const actionFilter = document.getElementById('logActionFilter').value;
+                    const userFilter = document.getElementById('logUserFilter').value;
+
+                    let entries = result.entries;
+
+                    // Filter by action
+                    if (actionFilter) {
+                        entries = entries.filter(entry => entry.action === actionFilter);
+                    }
+
+                    // Filter by user (employees can only see their own)
+                    if (userFilter && userRole === 'employee') {
+                        entries = entries.filter(entry => entry.userEmail === userFilter);
+                    }
+
+                    // Display entries
+                    displayAuditEntries(entries);
+
+                    // Update statistics
+                    updateAuditStats(entries, result.counts);
+                } else {
+                    document.getElementById('auditEntries').innerHTML = `
+                        <div class="no-results">
+                            <i class="fas fa-folder me-2"></i>
+                            <p>No audit entries found.</p>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                console.error('Error loading audit log:', e);
+                document.getElementById('auditEntries').innerHTML = `
+                    <div class="no-results">
+                        <i class="fas fa-folder me-2"></i>
+                        <p>Error loading audit log. Please try again.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function displayAuditEntries(entries) {
             const container = document.getElementById('auditEntries');
 
-            // Sample audit data
-            container.innerHTML = `
-                <div class="audit-card">
-                    <div class="audit-card-header">
-                        <div>
-                            <h5>Task Created</h5>
-                            <small class="text-muted">Created task TASK-001</small>
-                        </div>
-                        <div>
-                            <span class="action-badge action-task">Task</span>
-                            <span class="timestamp">2 hours ago</span>
-                        </div>
+            if (!entries || entries.length === 0) {
+                container.innerHTML = `
+                    <div class="no-results">
+                        <i class="fas fa-folder me-2"></i>
+                        <p>No audit entries found.</p>
                     </div>
-                    <div class="audit-card-body small">
-                        <p><strong>User:</strong> john.smith@company.com</p>
-                        <p><strong>Description:</strong> Created new task: Update company website</p>
+                `;
+                return;
+            }
+
+            let html = '';
+            entries.forEach((entry, index) => {
+                const timestamp = entry.timestamp ? new Date(entry.timestamp) : new Date();
+                const formattedTime = formatRelativeTime(timestamp);
+
+                html += `
+                <div class="audit-entry" onclick="toggleEntryDetails('entry-${index}')">
+                    <div class="d-flex w-100 justify-content-between">
+                        <span class="audit-action">${escapeHtml(entry.action)}</span>
+                        <span class="audit-time">${formattedTime}</span>
                     </div>
-                </div>
-                <div class="audit-card">
-                    <div class="audit-card-header">
-                        <div>
-                            <h5>Report Submitted</h5>
-                            <small class="text-muted">Submitted weekly update</small>
-                        </div>
-                        <div>
-                            <span class="action-badge action-report-submit">Report</span>
-                            <span class="timestamp">5 hours ago</span>
-                        </div>
+                    <div class="audit-record">Record: ${entry.recordId || 'N/A'}</div>
+                    <div class="audit-details" id="entry-${index}">
+                        ${entry.details ? `<small>${escapeHtml(entry.details)}</small>` : ''}
                     </div>
-                    <div class="audit-card-body small">
-                        <p><strong>User:</strong> sarah.johnson@company.com</p>
-                        <p><strong>Description:</strong> Weekly report for week of Dec 16-22</p>
-                    </div>
-                </div>
-                <div class="audit-card">
-                    <div class="audit-card-header">
-                        <div>
-                            <h5>Excel Import</h5>
-                            <small class="text-muted">Imported employee data</small>
-                        </div>
-                        <div>
-                            <span class="action-badge action-import">Import</span>
-                            <span class="timestamp">1 day ago</span>
-                        </div>
-                    </div>
-                    <div class="audit-card-body small">
-                        <p><strong>User:</strong> admin@company.com</p>
-                        <p><strong>Description:</strong> Imported 25 employee records from Excel</p>
-                    </div>
-                </div>
-            `;
+                </div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function formatRelativeTime(date) {
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMinutes = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMinutes < 1) {
+                return 'just now';
+            } else if (diffMinutes < 60) {
+                return `${diffMinutes} min ago`;
+            } else if (diffHours < 24) {
+                return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+            } else if (diffDays < 7) {
+                return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+            } else {
+                return date.toLocaleDateString();
+            }
+        }
+
+        function toggleEntryDetails(entryId) {
+            const detailDiv = document.getElementById(entryId);
+            detailDiv.classList.toggle('expanded');
+        }
+
+        function clearFilters() {
+            document.getElementById('logActionFilter').value = '';
+            document.getElementById('logUserFilter').value = '';
+            document.getElementById('logDateFilter').value = '';
+            loadAuditLog();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Update statistics
+        function updateAuditStats(entries, counts) {
+            document.getElementById('logTotalEntries').textContent = counts?.total || entries?.length || 0;
+
+            // Count logins
+            const loginCount = entries?.filter(e => e.action === 'login')?.length || 0;
+            document.getElementById('logLoginEntries').textContent = loginCount;
+
+            // Count report actions
+            const reportCount = entries?.filter(e =>
+                e.action === 'report_submit' || e.action === 'report_approve' || e.action === 'report_return'
+            )?.length || 0;
+            document.getElementById('logReportEntries').textContent = reportCount;
+
+            // Count user actions
+            const userCount = entries?.filter(e =>
+                e.action === 'user_create' || e.action === 'user_update' || e.action === 'user_deactivate'
+            )?.length || 0;
+            document.getElementById('logUserEntries').textContent = userCount;
         }
     </script>
 </body>
