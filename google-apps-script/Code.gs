@@ -194,7 +194,7 @@ function doGet(e) {
     return ContentService.createTextOutput(JSON.stringify({
       authenticated: false,
       loginUrl: 'login.html'
-    }).setMimeType(ContentService.MIME_TYPE_JSON);
+    })).setMimeType(ContentService.MIME_TYPE_JSON);
   }
 
   // Dispatch to appropriate handler
@@ -224,7 +224,7 @@ function doGet(e) {
     default:
       return ContentService.createTextOutput(JSON.stringify({
         error: 'Invalid action'
-      }).setMimeType(ContentService.MIME_TYPE_JSON);
+      })).setMimeType(ContentService.MIME_TYPE_JSON);
   }
 }
 
@@ -351,7 +351,7 @@ function createTask(e) {
     return ContentService.createTextOutput(JSON.stringify({
       success: false,
       error: 'Unauthorized - Manager permission required'
-    }).setMimeType(ContentService.MIME_TYPE_JSON);
+    })).setMimeType(ContentService.MIME_TYPE_JSON);
   }
 
   try {
@@ -411,7 +411,7 @@ function updateTask(e) {
     return ContentService.createTextOutput(JSON.stringify({
       success: false,
       error: 'Unauthorized - Manager permission required'
-    }).setMimeType(ContentService.MIME_TYPE_JSON);
+    })).setMimeType(ContentService.MIME_TYPE_JSON);
   }
 
   try {
@@ -453,7 +453,7 @@ function submitWeeklyReport(e) {
     return ContentService.createTextOutput(JSON.stringify({
       success: false,
       error: 'Unauthorized - Employee permission required'
-    }).setMimeType(ContentService.MIME_TYPE_JSON);
+    })).setMimeType(ContentService.MIME_TYPE_JSON);
   }
 
   try {
@@ -720,7 +720,7 @@ function importExcel(e) {
     return ContentService.createTextOutput(JSON.stringify({
       success: false,
       error: 'Unauthorized - Administrator permission required'
-    }).setMimeType(ContentService.MIME_TYPE_JSON);
+    })).setMimeType(ContentService.MIME_TYPE_JSON);
   }
 
   try {

@@ -59,13 +59,22 @@ This guide provides exact steps to deploy the Employee Weekly Task Reporting Sys
 
 ## Step 6: Configure the Frontend Backend URL
 
-1. Open the root `index.html` file (entry point at project root)
-2. Find the `BACKEND_URL` constant in the JavaScript section
-3. Replace with your deployed Apps Script web app URL:
+The frontend currently uses Google Workspace email stored in the browser session (localStorage) and does not contain a hardcoded `BACKEND_URL` constant. To connect the frontend to your deployed Apps Script web app:
+
+1. Open the Apps Script web app URL you copied in Step 5
+2. In your frontend JavaScript, add a constant pointing to that URL wherever you make backend calls:
    ```javascript
    const BACKEND_URL = 'https://script.google.com/macros/s/DEPLOYMENT_ID/exec';
    ```
-4. Save the file
+3. Example fetch call:
+   ```javascript
+   fetch(BACKEND_URL + '?action=getUserTasks&email=' + encodeURIComponent(userEmail))
+     .then(res => res.json())
+     .then(data => console.log(data));
+   ```
+4. Save the file and re-deploy to GitHub Pages
+
+**Note:** The deployed Apps Script web app URL is the only backend endpoint. Keep it consistent across all frontend pages (login, dashboard, tasks, weekly-report, team-reports, employees, companies, departments, imports, reports, audit-log).
 
 ## Step 7: Create the GitHub Repository
 
