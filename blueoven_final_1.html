@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blue Oven | أكل حقيقي في الخبر</title>
+<meta name="description" content="Blue Oven is a kitchen in Al Khobar. Pick your order, choose delivery or pickup, and send it to us in one WhatsApp message.">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f9ff;--alt:#dcefff;--card:#fff;--ink:#0a2344;--mute:#4d6a8e;--blue:#0a2a57;--flame:#8fd0ff;--line:#bddaf3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#071426;--alt:#0c1f3a;--card:#102746;--ink:#eaf5ff;--mute:#a9c4e0;--line:#27466d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#071426;--alt:#0c1f3a;--card:#102746;--ink:#eaf5ff;--mute:#a9c4e0;--line:#27466d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Tajawal,Tahoma,sans-serif}
+h1,h2,.logo{font-family:Lalezar,Tahoma,sans-serif;font-weight:400;line-height:1.3;margin:0}
+h1{font-size:clamp(2.6rem,9vw,5rem)}h2{font-size:2.1rem;margin-bottom:12px}
+a{color:inherit}
+.wrap{max-width:1000px;margin:auto;padding:0 18px}
+
+/* ---------- header / nav ---------- */
+.top{position:relative;overflow:hidden;background:linear-gradient(120deg,#04122b,#0b3a75,#1479c9,#072149);background-size:300% 300%;animation:flow 12s ease-in-out infinite alternate;color:#fff}
+.bartop{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--blue);color:#fff;border-bottom:1px solid #fff2}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:10;background:var(--blue)}
+nav{display:flex;justify-content:space-between;align-items:center;padding-block:14px}
+.logo{font-size:1.7rem;display:flex;gap:8px;align-items:center;text-decoration:none}
+.logo img{width:44px;height:44px;border-radius:50%}
+#links{display:flex;gap:20px;align-items:center}#links a{text-decoration:none}
+#links a:hover{color:var(--flame)}
+.icon{display:none;background:none;border:1px solid #fff6;border-radius:8px;color:#fff;font-size:1.2rem;padding:2px 12px;cursor:pointer}
+#mode{display:block}
+#progress{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#8fd0ff,#fff,#1479c9);transform:scaleX(0);transform-origin:left;z-index:11}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-block;border:0;border-radius:40px;padding:10px 24px;font:700 1rem Tajawal,Tahoma,sans-serif;background:var(--flame);color:#06203f;cursor:pointer;text-decoration:none;transition:transform .25s,box-shadow .25s;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-3px);box-shadow:0 8px 22px #5bbcff66}
+.btn:active{transform:translateY(0) scale(.98)}
+.alt{background:transparent;color:inherit;border:1.5px solid currentColor}
+.alt:hover{box-shadow:0 8px 22px #5bbcff44}
+
+/* ---------- hero / carousel ---------- */
+.glow{position:absolute;width:420px;aspect-ratio:1;border-radius:50%;background:radial-gradient(#7fd0ff88,transparent 70%);top:-120px;right:-80px;animation:drift 9s ease-in-out infinite alternate;pointer-events:none}
+.glow.two{top:auto;right:auto;bottom:-180px;left:-100px;animation-delay:-4s}
+.slides{position:relative;display:grid;padding-top:36px;padding-bottom:64px;touch-action:pan-y}
+.slide{grid-area:1/1;display:flex;position:relative;min-height:min(78vh,620px);align-items:center;justify-content:center;text-align:center;color:#fff;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s ease}
+.slide.on{opacity:1;visibility:visible}
+.slide h2{font-size:clamp(2.6rem,9vw,5rem);margin:0}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center;animation:zoom 14s ease-in-out infinite alternate}
+.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#04122bee,#0b3a75aa 55%,#04122bcc);background-size:200% 200%;animation:flow 8s ease-in-out infinite alternate}
+.copy{position:relative;z-index:1;padding:60px 20px}
+.en{color:#a9dcff;font-size:1.2rem;margin:8px 0 0;text-align:center}
+.copy p{margin:10px auto 18px;max-width:34ch}
+.dots{position:absolute;bottom:16px;inset-inline:0;display:flex;justify-content:center;gap:8px;z-index:2}
+.dots button{width:12px;height:12px;border:0;border-radius:9px;background:#fff6;padding:0;cursor:pointer;transition:width .3s,background .3s}
+.dots button.on{width:34px;background:#8fd0ff}
+
+@keyframes flow{to{background-position:100% 100%}}
+@keyframes drift{to{transform:translate(-60px,50px) scale(1.25)}}
+@keyframes zoom{to{transform:scale(1.16)}}
+
+/* ---------- stats ---------- */
+.stats{display:flex;justify-content:space-around;text-align:center;padding-block:20px;gap:10px}
+.stats b{display:block;font:2rem Lalezar,Tahoma,sans-serif;color:var(--flame)}
+.stats > div{display:grid;gap:2px}
+
+/* ---------- sections ---------- */
+section{padding-block:88px;scroll-margin-top:70px}
+section h2{text-align:center;margin-bottom:36px;font-size:clamp(2rem,5vw,2.8rem)}
+.band{background:var(--alt)}
+#about p{max-width:60ch;margin:0 auto 12px;text-align:center}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.grid > div{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--flame);border-radius:18px;padding:24px;margin:0}
+.grid b{font-size:1.2rem}.grid p{margin:4px 0;color:var(--mute)}
+
+.plan{display:flex;flex-direction:column;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-align:center}
+.plan .ph{display:block;height:210px;background:linear-gradient(135deg,#0b3a75,#2b9be6) center/cover;transition:transform .5s}
+.plan:hover .ph{transform:scale(1.07)}
+.plan > :not(.ph){margin-inline:20px}
+.plan > b{margin:16px 0 0}
+.plan p{color:var(--mute)}
+.plan .btn{margin:16px 20px 24px}
+
+/* ---------- order form ---------- */
+form{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;max-width:660px;margin:auto}
+ol{display:flex;list-style:none;padding:0;margin:0 0 20px;gap:6px;text-align:center;font-size:.85rem}
+ol li{flex:1;border-top:5px solid var(--line);color:var(--mute);padding-top:4px}
+ol li.on{border-color:var(--flame);color:var(--ink);font-weight:700}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font:1.5rem Lalezar,Tahoma,sans-serif}
+label{display:block;margin-top:12px;font-weight:500}
+input:not([type=radio]),select,textarea{display:block;width:100%;margin-top:4px;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--flame);outline-offset:1px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pick label{margin:0;border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+.pick label:has(input:checked){border-color:var(--flame);background:var(--alt);font-weight:700}
+#review{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:14px;overflow-wrap:anywhere;margin-top:12px}
+#err{color:#d33;font-weight:700;min-height:1.7em;margin:8px 0 0}
+.bar{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+.bar .btn{flex:1 1 auto}
+[hidden]{display:none!important}
+#done{background:var(--alt);border-radius:12px;padding:12px;margin:12px 0 0}
+
+/* ---------- footer ---------- */
+footer{background:var(--blue);color:#fff;text-align:center;padding-block:64px}
+footer a{margin:0 8px;display:inline-block}
+.social{display:flex;justify-content:center;gap:16px;margin:26px 0}
+.social a{width:56px;height:56px;margin:0;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;background:#ffffff1a;border:1px solid #fff4;transition:.3s;text-decoration:none}
+.social a:hover,.social a:focus-visible{background:var(--c);transform:translateY(-6px) rotate(-6deg);box-shadow:0 10px 24px #0008}
+
+/* ---------- scroll reveals (only when JS is active) ---------- */
+.js .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.in{opacity:1;transform:none}
+.js .grid > div:nth-child(2),.js .plan:nth-of-type(2){transition-delay:.08s}
+.js .grid > div:nth-child(3),.js .plan:nth-of-type(3){transition-delay:.16s}
+
+@media(max-width:700px){
+  .slide{grid-template-columns:1fr}
+  .en{text-align:center}
+  section{padding-block:56px}
+  .grid{gap:16px}
+  #links{display:none;position:absolute;top:100%;left:0;right:0;background:var(--blue);flex-direction:column;padding:16px}
+  #links.open{display:flex}
+  #menu{display:block}
+  .slides{padding-bottom:56px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="bartop"><nav>
+ <a class="logo" id="logo" href="#home"><span>Blue Oven</span></a>
+ <div id="links"><a href="#home">الرئيسية</a><a href="#about">عن المطبخ</a><a href="#includes">خدماتنا</a><a href="#packages">الباقات</a><a href="#order">احجز</a><a href="#contact">تواصل معنا</a></div>
+ <span style="display:flex;gap:8px"><button class="icon" id="mode" type="button" aria-label="الوضع الليلي أو الفاتح">☾</button><button class="icon" id="menu" type="button" aria-label="القائمة" aria-expanded="false">☰</button></span>
+</nav></div>
+
+<header class="top" id="home">
+ <div class="glow"></div><div class="glow two"></div>
+ <div class="slides" id="slides">
+  <div class="slide on"><div class="bg" style="background-image:url('https://images.unsplash.com/photo-1603496987674-79600a000f55?fm=jpg&q=75&w=1800&auto=format&fit=crop')"></div>
+   <div class="copy"><h1>أكل حقيقي<br>من فرننا لسفرتك</h1><p class="en" dir="ltr">Real food, made in Al Khobar</p><p>رتّب طلبك وأرسله لنا برسالة واتساب واحدة.</p>
+    <a class="btn" href="#order">ابدأ طلبك</a> <a class="btn alt" href="https://linktr.ee/Blueoven.sa" target="_blank" rel="noopener">قائمة اليوم</a></div>
+  </div>
+  <div class="slide"><div class="bg" style="background-image:url('https://images.unsplash.com/photo-1743674453093-592bed88018e?fm=jpg&q=75&w=1800&auto=format&fit=crop')"></div>
+   <div class="copy"><h2>عزايمك<br>علينا أسهل</h2><p class="en" dir="ltr">Food for your gatherings</p><p>قل لنا عدد الضيوف ونتفق على الأصناف.</p>
+    <a class="btn" href="#order">احجز مناسبتك</a> <a class="btn alt" href="https://linktr.ee/Blueoven.sa" target="_blank" rel="noopener">قائمة اليوم</a></div>
+  </div>
+  <div class="slide"><div class="bg" style="background-image:url('https://images.unsplash.com/photo-1482930172332-2293d7138235?fm=jpg&q=75&w=1800&auto=format&fit=crop')"></div>
+   <div class="copy"><h2>في بالك<br>طلب خاص؟</h2><p class="en" dir="ltr">Something special in mind?</p><p>اكتب لنا اللي تشتهيه ونرد عليك على الواتساب.</p>
+    <a class="btn" href="#order">اطلب الآن</a> <a class="btn alt" href="https://linktr.ee/Blueoven.sa" target="_blank" rel="noopener">قائمة اليوم</a></div>
+  </div>
+ </div>
+ <div class="dots" id="dots" role="tablist" aria-label="اختيار الشريحة"></div>
+</header>
+
+<noscript><style>.slide{opacity:1;visibility:visible}.slide:not(:first-child){display:none}.js .reveal{opacity:1;transform:none}#progress{display:none}</style></noscript>
+
+<div class="wrap stats"><div><b>3</b><span>أنواع طلب</span></div><div><b>4</b><span>خطوات للحجز</span></div><div><b>1</b><span>رسالة واتساب</span></div></div>
+
+<section class="band" id="about"><div class="wrap">
+ <h2 class="reveal">عن Blue Oven · About us</h2>
+ <p class="reveal">مطبخ في الخبر شعاره «أكل حقيقي». تصفّح قائمة اليوم، رتّب طلبك، ونأكد معك التفاصيل على الواتساب.</p>
+ <p class="reveal" dir="ltr">A kitchen in Al Khobar serving real food. Pick what you like and confirm it with us on WhatsApp.</p>
+</div></section>
+
+<section class="wrap" id="includes">
+ <h2 class="reveal">خدماتنا · What we offer</h2>
+ <div class="grid">
+  <div class="reveal"><b>قائمة يومية · Daily menu</b><p>أصناف تتجدد، تلقاها في صفحتنا.</p></div>
+  <div class="reveal"><b>توصيل أو استلام · Delivery or pickup</b><p>اختر اللي يناسبك وحدد الموعد.</p></div>
+  <div class="reveal"><b>طلبات المناسبات · Events</b><p>للعزايم والتجمعات حسب عدد الأشخاص.</p></div>
+ </div>
+</section>
+
+<section class="band" id="packages"><div class="wrap">
+ <h2 class="reveal">الباقات · Packages</h2>
+ <div class="grid">
+  <div class="plan reveal"><span class="ph" role="img" aria-label="صورة طبق" style="background-image:url('https://images.unsplash.com/photo-1603496987674-79600a000f55?fm=jpg&q=75&w=700&auto=format&fit=crop')"></span><b>وجبات اليوم</b><p>من قائمة اليوم بالكمية اللي تبيها.</p><a class="btn" href="#order" data-type="0">اختر الباقة</a></div>
+  <div class="plan reveal"><span class="ph" role="img" aria-label="صورة طبق" style="background-image:url('https://images.unsplash.com/photo-1743674453093-592bed88018e?fm=jpg&q=75&w=700&auto=format&fit=crop')"></span><b>عزيمة ومناسبة</b><p>أصناف مختارة لضيوفك. السعر حسب العدد.</p><a class="btn" href="#order" data-type="1">اختر الباقة</a></div>
+  <div class="plan reveal"><span class="ph" role="img" aria-label="صورة طبق" style="background-image:url('https://images.unsplash.com/photo-1482930172332-2293d7138235?fm=jpg&q=75&w=700&auto=format&fit=crop')"></span><b>طلب خاص</b><p>صنف معيّن أو فكرة في بالك.</p><a class="btn" href="#order" data-type="2">اختر الباقة</a></div>
+ </div>
+</div></section>
+
+<section class="wrap" id="order">
+ <h2 class="reveal" style="text-align:center">احجز طلبك · Book your order</h2>
+ <form id="f" novalidate>
+  <ol><li class="on">بياناتك</li><li>طلبك</li><li>التوصيل</li><li>المراجعة</li></ol>
+  <fieldset>
+   <legend>بياناتك · Your details</legend>
+   <label>الاسم · Name<input id="name" name="name" required autocomplete="name"></label>
+   <label>رقم الجوال · Mobile<input id="mobile" name="mobile" type="tel" dir="ltr" required placeholder="05XXXXXXXX" autocomplete="tel"></label>
+  </fieldset>
+  <fieldset>
+   <legend>طلبك · Your order</legend>
+   <div class="pick">
+    <label><input type="radio" name="type" value="وجبات اليوم" checked> وجبات اليوم</label>
+    <label><input type="radio" name="type" value="عزيمة / مناسبة"> عزيمة / مناسبة</label>
+    <label><input type="radio" name="type" value="طلب خاص"> طلب خاص</label>
+   </div>
+   <label>الأصناف والكميات · Items<textarea id="items" name="items" rows="4" required></textarea></label>
+   <label>عدد الأشخاص · People (اختياري)<input id="people" name="people" type="number" min="1"></label>
+  </fieldset>
+  <fieldset>
+   <legend>الموعد والموقع · Delivery</legend>
+   <label>طريقة الاستلام<select id="method" name="method"><option>توصيل</option><option>استلام من المطبخ</option></select></label>
+   <label>اليوم · Date<input id="date" name="date" type="date" required></label>
+   <label>الوقت · Time<input id="time" name="time" type="time" required></label>
+   <div id="where">
+    <label>الحي أو رابط الموقع · Location<input id="loc" name="loc" required></label>
+    <p><button type="button" class="btn alt" id="gps">استخدم موقعي الحالي</button></p>
+   </div>
+   <label>ملاحظات · Notes (اختياري)<textarea id="notes" name="notes" rows="2"></textarea></label>
+  </fieldset>
+  <fieldset>
+   <legend>راجع طلبك · Review</legend>
+   <div id="review" aria-live="polite"></div>
+   <label>طريقة الدفع المفضلة · Payment<select id="pay" name="pay"><option>تحويل بنكي</option><option>نقداً عند الاستلام</option></select></label>
+   <p id="done" role="status" hidden>فتحنا لك واتساب، اضغط «إرسال» هناك لإكمال الطلب. ما انفتح؟ اضغط الزر مرة ثانية. <button type="button" class="btn alt" id="again">طلب جديد</button></p>
+  </fieldset>
+  <p id="err" role="alert"></p>
+  <div class="bar">
+   <button type="button" class="btn alt" id="back" hidden>السابق</button>
+   <button type="button" class="btn" id="next">التالي</button>
+   <a class="btn" id="send" target="_blank" rel="noopener" hidden>أرسل على واتساب</a>
+  </div>
+ </form>
+</section>
+
+<footer id="contact">
+ <h2>للطلب والدعم</h2>
+ <p><a class="btn" href="https://wa.me/966539188187" target="_blank" rel="noopener" dir="ltr">+966 53 918 8187</a></p>
+ <p class="logo" style="justify-content:center">Blue Oven</p>
+ <div class="social"><a href="https://wa.me/966539188187" style="--c:#25d366" aria-label="WhatsApp" title="WhatsApp" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i></a><a href="https://instagram.com/blueoven.sa" style="--c:#e1306c" aria-label="Instagram" title="Instagram" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i></a><a href="https://tiktok.com/@blueoven2" style="--c:#010101" aria-label="TikTok" title="TikTok" target="_blank" rel="noopener"><i class="fa-brands fa-tiktok"></i></a><a href="https://www.snapchat.com/add/blueoven.sa" style="--c:#c9b800" aria-label="Snapchat" title="Snapchat" target="_blank" rel="noopener"><i class="fa-brands fa-snapchat"></i></a></div>
+ <p><a href="https://maps.app.goo.gl/Snp89P8hjyfDP5K28" target="_blank" rel="noopener">الخبر · موقعنا على الخريطة</a></p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/fontawesome.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/brands.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* Nothing is hidden unless this whole block runs: a syntax error or an
+     exception here can never leave the page blank. */
+  document.documentElement.classList.add("js");
+
+  function revealAll() {
+    Array.prototype.forEach.call(document.querySelectorAll(".reveal"), function (el) {
+      el.classList.add("in");
+    });
+    var active = document.querySelector(".slide.on");
+    if (!active) {
+      var first = document.querySelector(".slide");
+      if (first) {
+        Array.prototype.forEach.call(document.querySelectorAll(".slide"), function (s) {
+          s.classList.remove("on");
+          s.style.display = "none";
+        });
+        first.style.display = "";
+        first.classList.add("on");
+      }
+    }
+  }
+
+  try {
+    var $ = function (id) { return document.getElementById(id); };
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* ---------- logo image ---------- */
+    var LOGO_IMAGE = "https://ugc.production.linktr.ee/81f2cd62-8cff-4a33-9f75-0cb6feeae720_01f7563d9a3da59f3f9d89735d2f6c67-tplv-tiktokx-cropcenter-1080-1080.jpeg?io=true&size=avatar-v3_0";
+    if (LOGO_IMAGE) {
+      var logoImg = new Image();
+      logoImg.alt = "";
+      logoImg.onload = function () { var logo = $("logo"); if (logo) logo.prepend(logoImg); };
+      logoImg.src = LOGO_IMAGE;
+    }
+
+    /* ---------- hero carousel ---------- */
+    var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+    var dotsBox = $("dots");
+    var at = 0, timer = null;
+
+    function go(n) {
+      if (!slides.length) return;
+      at = (n + slides.length) % slides.length;
+      slides.forEach(function (s, i) { s.classList.toggle("on", i === at); });
+      if (dotsBox) {
+        Array.prototype.forEach.call(dotsBox.children, function (d, i) {
+          d.classList.toggle("on", i === at);
+          d.setAttribute("aria-selected", i === at ? "true" : "false");
+        });
+      }
+      var copy = slides[at].querySelector(".copy");
+      if (copy && !reduced && copy.animate) {
+        copy.animate(
+          [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
+          { duration: 450, easing: "ease-out" }
+        );
+      }
+    }
+
+    function restartTimer() {
+      if (timer) clearInterval(timer);
+      timer = null;
+      if (!reduced && slides.length > 1) timer = setInterval(function () { go(at + 1); }, 5500);
+    }
+
+    if (dotsBox) {
+      slides.forEach(function (_, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-label", "الشريحة " + (i + 1));
+        b.addEventListener("click", function () { go(i); restartTimer(); });
+        dotsBox.appendChild(b);
+      });
+    }
+
+    if (slides.length) {
+      go(0);
+      restartTimer();
+
+      var startX = 0, startY = 0, tracking = false;
+      var track = $("slides");
+      if (track) {
+        track.addEventListener("touchstart", function (e) {
+          var t = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]);
+          if (!t) return;
+          startX = t.clientX; startY = t.clientY; tracking = true;
+        }, { passive: true });
+        track.addEventListener("touchend", function (e) {
+          if (!tracking) return;
+          tracking = false;
+          var t = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]);
+          if (!t) return;
+          var dx = t.clientX - startX, dy = t.clientY - startY;
+          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+            go(at + (dx < 0 ? 1 : -1));
+            restartTimer();
+          }
+        }, { passive: true });
+      }
+
+      var header = document.querySelector("header.top");
+      if (header) {
+        header.addEventListener("mouseenter", function () { if (timer) clearInterval(timer); timer = null; });
+        header.addEventListener("mouseleave", restartTimer);
+      }
+    }
+
+    /* ---------- scroll reveals ---------- */
+    function setupReveals() {
+      var targets = document.querySelectorAll(".reveal");
+      if (!targets.length) return;
+      if (reduced || !("IntersectionObserver" in window)) {
+        Array.prototype.forEach.call(targets, function (el) { el.classList.add("in"); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+      Array.prototype.forEach.call(targets, function (el) { io.observe(el); });
+    }
+
+    /* ---------- animated counters ---------- */
+    function runCounters() {
+      Array.prototype.forEach.call(document.querySelectorAll(".stats b"), function (b) {
+        var target = parseInt(b.textContent, 10) || 0;
+        if (reduced || !b.animate) { b.textContent = target; return; }
+        var dur = 1300, t0 = null;
+        (function step(t) {
+          if (t0 === null) t0 = t;
+          var p = Math.min((t - t0) / dur, 1);
+          b.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) requestAnimationFrame(step);
+        })(performance.now());
+      });
+    }
+
+    function setupCounters() {
+      var stats = document.querySelector(".stats");
+      if (!stats) return;
+      if (reduced || !("IntersectionObserver" in window)) { runCounters(); return; }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { runCounters(); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.4 });
+      io.observe(stats);
+    }
+
+    /* ---------- progress bar ---------- */
+    function setupProgress() {
+      var bar = $("progress");
+      if (!bar) return;
+      function update() {
+        var h = document.documentElement.scrollHeight - window.innerHeight;
+        bar.style.transform = "scaleX(" + (h > 0 ? Math.min(window.scrollY / h, 1) : 0) + ")";
+      }
+      update();
+      window.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update);
+    }
+
+    /* ---------- order form ---------- */
+    var steps = Array.prototype.slice.call(document.querySelectorAll("#f fieldset"));
+    var stepDots = Array.prototype.slice.call(document.querySelectorAll("#f ol li"));
+    var step = 0;
+
+    function paint() {
+      var checked = document.querySelector('input[name="type"]:checked');
+      var lines = [
+        "طلب جديد من Blue Oven",
+        "النوع: " + (checked ? checked.value : ""),
+        "الاسم: " + ($("name").value || "").trim(),
+        "الجوال: " + ($("mobile").value || "").trim(),
+        "الأصناف: " + ($("items").value || "").trim(),
+        "عدد الأشخاص: " + (($("people").value || "").trim() || "-"),
+        "طريقة الاستلام: " + ($("method").value || ""),
+        "التاريخ: " + ($("date").value || "").trim(),
+        "الوقت: " + ($("time").value || "").trim(),
+        "الموقع: " + ($("loc").value || "").trim(),
+        "ملاحظات: " + (($("notes").value || "").trim() || "-"),
+        "الدفع: " + ($("pay").value || "")
+      ];
+      var text = lines.join("\n");
+      $("send").href = "https://wa.me/966539188187?text=" + encodeURIComponent(text);
+      $("review").textContent = text;
+    }
+
+    function syncWhere() {
+      var pickup = $("method").value === "استلام من المطبخ";
+      $("where").hidden = pickup;
+      $("loc").required = !pickup;
+    }
+
+    function show() {
+      steps.forEach(function (s, i) { s.hidden = i !== step; });
+      stepDots.forEach(function (d, i) { d.classList.toggle("on", i === step); });
+      $("back").hidden = step === 0;
+      $("next").hidden = step === steps.length - 1;
+      $("send").hidden = step !== steps.length - 1;
+      if (step === steps.length - 1) paint();
+      var active = steps[step];
+      if (active && !reduced && active.animate) {
+        active.animate(
+          [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }],
+          { duration: 350, easing: "ease-out" }
+        );
+      }
+    }
+
+    $("next").addEventListener("click", function () {
+      var fs = steps[step];
+      var missing = Array.prototype.find.call(fs.querySelectorAll("[required]"), function (el) {
+        return !el.value || !el.value.trim();
+      });
+      if (missing) {
+        $("err").textContent = "يرجى تعبئة الحقول المطلوبة قبل التالي.";
+        missing.focus();
+        return;
+      }
+      $("err").textContent = "";
+      if (step < steps.length - 1) { step++; show(); }
+    });
+
+    $("back").addEventListener("click", function () {
+      if (step > 0) { step--; show(); }
+    });
+
+    $("send").addEventListener("click", function () { $("done").hidden = false; });
+
+    $("again").addEventListener("click", function () {
+      $("f").reset();
+      $("done").hidden = true;
+      $("err").textContent = "";
+      step = 0;
+      syncWhere();
+      show();
+      paint();
+    });
+
+    document.querySelectorAll("[data-type]").forEach(function (a) {
+      a.addEventListener("click", function () {
+        var radios = document.querySelectorAll('input[name="type"]');
+        if (radios[a.dataset.type]) radios[a.dataset.type].checked = true;
+        $("done").hidden = true;
+        $("err").textContent = "";
+        step = 0;
+        show();
+        paint();
+      });
+    });
+
+    var form = $("f");
+    form.addEventListener("input", paint);
+    form.addEventListener("change", paint);
+    $("method").addEventListener("change", syncWhere);
+    syncWhere();
+
+    /* ---------- mobile menu ---------- */
+    function setMenu(open) {
+      $("links").classList.toggle("open", open);
+      $("menu").setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    $("menu").addEventListener("click", function () {
+      setMenu(!$("links").classList.contains("open"));
+    });
+    $("links").addEventListener("click", function (e) {
+      if (e.target.tagName === "A") setMenu(false);
+    });
+
+    /* ---------- theme toggle ---------- */
+    $("mode").addEventListener("click", function () {
+      var r = document.documentElement;
+      var dark = r.dataset.theme ? r.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      r.dataset.theme = dark ? "light" : "dark";
+      $("mode").textContent = r.dataset.theme === "dark" ? "☾" : "☀";
+    });
+
+    /* ---------- init ---------- */
+    setupReveals();
+    setupCounters();
+    setupProgress();
+    show();
+    paint();
+    if (document.documentElement.dataset.theme === "dark") $("mode").textContent = "☾";
+  } catch (err) {
+    /* Never leave the page half-built: reveal everything, show the first slide. */
+    revealAll();
+    if (window.console && console.error) console.error(err);
+  }
+})();
+</script>
+</body>
+</html>
