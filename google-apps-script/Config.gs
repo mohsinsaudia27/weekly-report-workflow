@@ -83,7 +83,7 @@ function createWorksheetStructure(ss) {
  */
 function setWorksheetHeaders(ss) {
   const headers = {
-    USERS: ['Email', 'Name', 'Role', 'Company', 'Department', 'Manager Email', 'Role'],
+    USERS: ['Email', 'Name', 'Role', 'Company', 'Department', 'Manager Email'],
     COMPANIES: ['Company ID', 'Company Name', 'Description', 'Created Date'],
     DEPARTMENTS: ['Department ID', 'Department Name', 'Company ID', 'Manager Email', 'Created Date'],
     TASKS: ['Task ID', 'Employee ID', 'Employee Name', 'Company', 'Department', 'Task Title', 'Task Description', 'Priority', 'Status', 'Start Date', 'Target Completion Date', 'Actual Completion Date', 'Progress Percentage', 'Created Date', 'Last Updated Date'],

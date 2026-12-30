@@ -139,8 +139,12 @@ function generateUniqueId(prefix = '') {
  * @returns {boolean} True if spreadsheet is configured
  */
 function isSpreadsheetReady() {
-  const ssId = getSpreadsheetId();
-  return !!ssId && SS_ID !== undefined;
+  try {
+    const ssId = (typeof getSpreadsheetId === 'function') ? getSpreadsheetId() : null;
+    return !!ssId;
+  } catch (e) {
+    return false;
+  }
 }
 
 /**

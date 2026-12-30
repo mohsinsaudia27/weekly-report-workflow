@@ -292,11 +292,11 @@ function getUsersByRole(role) {
 
     const result = [];
     for (let i = 1; i < users.length; i++) {
-      if (users[i][6] === role) { // Role column
+      if (users[i][2] === role) { // Role column (index 2)
         result.push({
           email: users[i][0],
           name: users[i][1],
-          role: users[i][6],
+          role: users[i][2],
           company: users[i][3],
           department: users[i][4],
           managerEmail: users[i][5]

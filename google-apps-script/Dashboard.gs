@@ -35,7 +35,7 @@ function getDashboardStats() {
     const priorityCounts = { Low: 0, Medium: 0, High: 0, Critical: 0 };
 
     let totalProgress = 0;
-    let completedProgress = 0;
+    let completedCount = 0;
     let inProgressCount = 0;
     let pendingCount = 0;
     let overdueCount = 0;
@@ -63,7 +63,7 @@ function getDashboardStats() {
         totalProgress += progress;
 
         if (normalizedStatus === 'Completed') {
-          completedProgress += progress;
+          completedCount++;
         }
 
         if (normalizedStatus === 'In Progress') {
@@ -122,19 +122,21 @@ function getDashboardStats() {
     return {
       success: true,
       data: {
-        totalEmployees: userCount,
-        totalTasks: taskCount,
-        completedTasks: completedProgress,
-        inProgressTasks: inProgressCount,
-        pendingTasks: pendingCount,
-        overdueTasks: overdueCount,
-        currentWeekUpdates: currentWeekUpdates,
-        teamMembers: userCount > 0 ? userCount : 0,
-        weeklySubmissions: totalSubmissions,
-        taskStatus: statusCounts,
-        teamStatus: teamStatus,
-        companyDistribution: companyDistribution,
-        weeklySubmissionsData: getWeeklySubmissionTrend(submissions)
+        total_tasks: taskCount,
+        completed_tasks: completedCount,
+        in_progress_tasks: inProgressCount,
+        pending_tasks: pendingCount,
+        overdue_tasks: overdueCount,
+        total_employees: userCount,
+        total_companies: 0,
+        total_departments: 0,
+        current_week_updates: currentWeekUpdates,
+        team_members: userCount,
+        weekly_submissions: totalSubmissions,
+        task_status: statusCounts,
+        team_status: teamStatus,
+        company_distribution: companyDistribution,
+        weekly_submissions_data: getWeeklySubmissionTrend(submissions)
       }
     };
   } catch (e) {

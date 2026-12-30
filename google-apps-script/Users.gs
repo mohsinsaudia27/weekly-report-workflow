@@ -24,7 +24,7 @@ function getAllUsers() {
       result.push({
         email: users[i][0],
         name: users[i][1],
-        role: users[i][6],
+        role: users[i][2],
         company: users[i][3],
         department: users[i][4],
         managerEmail: users[i][5]
@@ -56,7 +56,7 @@ function getUserByEmail(email) {
         return {
           email: users[i][0],
           name: users[i][1],
-          role: users[i][6],
+          role: users[i][2],
           company: users[i][3],
           department: users[i][4],
           managerEmail: users[i][5]
@@ -107,8 +107,7 @@ function createUser(userData) {
       role,
       company,
       department,
-      managerEmail,
-      role
+      managerEmail
     ]);
 
     // Log action

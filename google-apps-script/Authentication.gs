@@ -53,7 +53,7 @@ function getUserRole() {
     // Check for admin
     for (let i = 1; i < users.length; i++) {
       if (users[i][0] === userEmail) {
-        cachedUserRole = users[i][6] || 'employee'; // Role column
+        cachedUserRole = users[i][2] || 'employee'; // Role column (index 2)
         return cachedUserRole;
       }
     }

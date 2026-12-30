@@ -52,9 +52,14 @@ const App = (function () {
       if (params[k] !== undefined && params[k] !== null) url.searchParams.set(k, params[k]);
     });
     try {
-      const res = await fetch(url.toString(), { method });
-      if (!res.ok) throw new Error('Network response was not ok');
-      return await res.json();
+      const res = await fetch(url.toString(), { method, mode: 'cors', credentials: 'omit', redirect: 'follow' });
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch (e) { data = { success: false, error: text || 'Invalid server response' }; }
+      if (!res.ok && !data.success) {
+        data.error = data.error || ('HTTP ' + res.status);
+      }
+      return data;
     } catch (err) {
       console.error('API error:', err);
       return { success: false, error: err.message };

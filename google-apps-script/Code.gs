@@ -7,9 +7,37 @@
 const SS_ID = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
 const WEEKLY_WEEK = PropertiesService.getScriptProperties().getProperty('WEEKLY_WEEK') || getCurrentWeekNumber();
 
-// Get current user's email
+// Per-request identity (set at the start of doGet). Falls back to Google Workspace session.
+let currentRequestEmail = null;
+
+// Send a JSON response with CORS headers so cross-origin frontends (e.g. GitHub Pages)
+// can read the body via fetch().
+function sendJson(obj) {
+  const output = ContentService.createTextOutput(JSON.stringify(obj || {}));
+  output.setMimeType(ContentService.MIME_TYPE_JSON);
+  // Allow cross-origin requests from any origin (GitHub Pages, local dev, etc.)
+  output.appendHeader('Access-Control-Allow-Origin', '*');
+  output.appendHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  output.appendHeader('Access-Control-Allow-Headers', 'Content-Type');
+  return output;
+}
+
+// Get current user's email — prefers the email supplied by the frontend (localStorage session),
+// then falls back to the Google Workspace active user. This keeps the app working on
+// GitHub Pages / local dev where cross-origin OAuth redirects are not available.
 function getCurrentUser() {
-  return Session.getActiveUser().getEmail();
+  if (currentRequestEmail) return currentRequestEmail;
+  try { return Session.getActiveUser().getEmail() || ''; } catch (e) { return ''; }
+}
+
+// Accept an explicit email param. Call it at the top of doGet().
+function resolveCallerEmail(e) {
+  const paramEmail = e && e.parameter ? (e.parameter.email || '') : '';
+  if (paramEmail) currentRequestEmail = paramEmail.trim().toLowerCase();
+  if (!currentRequestEmail) {
+    try { currentRequestEmail = (Session.getActiveUser().getEmail() || '').trim().toLowerCase(); } catch (err) { currentRequestEmail = ''; }
+  }
+  return currentRequestEmail;
 }
 
 // Get current user's role
@@ -26,7 +54,7 @@ function getUserRole() {
   // Check for admin first
   for (let i = 1; i < users.length; i++) {
     if (users[i][0] === userEmail) {
-      return users[i][6] || 'employee'; // Role column
+      return users[i][2] || 'employee'; // Role column (index 2)
     }
   }
 
@@ -93,7 +121,7 @@ function createWorksheetStructure(ss) {
 // Set column headers for worksheets
 function setWorksheetHeaders(ss) {
   const headers = {
-    USERS: ['Email', 'Name', 'Role', 'Company', 'Department', 'Manager Email', 'Role'],
+    USERS: ['Email', 'Name', 'Role', 'Company', 'Department', 'Manager Email'],
     COMPANIES: ['Company ID', 'Company Name', 'Description', 'Created Date'],
     DEPARTMENTS: ['Department ID', 'Department Name', 'Company ID', 'Manager Email', 'Created Date'],
     TASKS: ['Task ID', 'Employee ID', 'Employee Name', 'Company', 'Department', 'Task Title', 'Task Description', 'Priority', 'Status', 'Start Date', 'Target Completion Date', 'Actual Completion Date', 'Progress Percentage', 'Created Date', 'Last Updated Date'],
@@ -185,7 +213,15 @@ function checkPermission(requiredRole) {
 
 // Export functions for frontend
 function doGet(e) {
+  resolveCallerEmail(e);
+
   const action = e.parameter?.action;
+
+  // 'authenticate' must be reachable even before we know who the caller is
+  if (action === 'authenticate') {
+    return authenticate(e);
+  }
+
   const userEmail = getCurrentUser();
   const userRole = getUserRole();
 
@@ -849,7 +885,11 @@ function getAuditLog(e) {
 
 // Authenticate user (login) - returns user session info
 function authenticate(e) {
-  const userEmail = getCurrentUser();
+  // Prefer explicit email param (from frontend session), then Google Workspace session
+  if (e && e.parameter && e.parameter.email) {
+    currentRequestEmail = String(e.parameter.email).trim().toLowerCase();
+  }
+  const userEmail = currentRequestEmail || getCurrentUser();
   const userRole = getUserRole();
 
   if (!userEmail) {
@@ -1046,7 +1086,7 @@ function updateWeeklyUpdate(e) {
       submissionsSheet.getRange(foundRow, 10).setValue(nextWeekPlan);
     }
 
-    submissionsSheet.getRange(foundRow, 15).setValue(new Date());
+    submissionsSheet.getRange(foundRow, 12).setValue(new Date()); // Last Updated Date
 
     logAction(userEmail, 'weekly_update', submissionId, `Weekly update updated: ${submissionId}`);
 

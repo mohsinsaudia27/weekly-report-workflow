@@ -3,153 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Weekly Task Reporting System - Company Management</title>
+    <title>Company Management</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        .action-badge { padding: 2px 6px; background: #e9ecef; border-radius: 4px; font-size: 0.7rem; text-transform: uppercase; margin-right: 4px; }
-        .action-company { background: #e8f5e9; color: #2e7d32; }
-        .badge-company { background: #e8f5e9; color: #2e7d32; }
-        .progress-bar-sm { height: 8px; }
-        .modal-content { border-radius: 8px; }
-        .modal-footer { border-top: 1px solid #e3e6e8; }
-        .no-results { text-align: center; padding: 40px 20px; color: #6c757d; }
-        .stat-card { background: #f8f9fa; border: none; border-radius: 8px; padding: 20px; text-align: center; margin-bottom: 20px; }
-    </style>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
-    <!-- Topbar -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-white mb-3 shadow">
-        <div class="container">
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="dashboard.html">Dashboard</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="companies.html">Companies</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="weekly-report.html">Weekly Report</a>
-                    </li>
-                    <?php if (isset($_SESSION['userRole']) && in_array($_SESSION['userRole'], ['manager', 'admin'])): ?>
-                    <li class="nav-item">
-                        <a class="nav-link" href="team-reports.html">Team Reports</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="reports.html">Reports & Export</a>
-                    </li>
-                    <?php endif; ?>
-                    <?php if ($_SESSION['userRole'] === 'admin'): ?>
-                    <li class="nav-item">
-                        <a class="nav-link" href="employees.html">Employee Management</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="departments.html">Department Management</a>
-                    </li>
-                    <?php endif; ?>
-                </ul>
-            </div>
-        </div>
-    </nav>
-
+<body data-page-title="Company Management">
+    <!-- App shell: sidebar + topbar + main content injected by app.js -->
     <div class="container-fluid">
         <div class="row">
-            <div class="col-md-2 sidebar py-3">
-                <h4 class="text-center mb-4"><i class="fas fa-history me-2"></i>WMS</h4>
-                <nav>
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a href="dashboard.html" class="nav-link">
-                                <i class="fas fa-tachometer-alt"></i> Dashboard
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="tasks.html" class="nav-link">
-                                <i class="fas fa-list"></i> My Tasks
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="weekly-report.html" class="nav-link">
-                                <i class="fas fa-file-alt"></i> Weekly Report
-                            </a>
-                        </li>
-                        <?php if (isset($_SESSION['userRole']) && in_array($_SESSION['userRole'], ['manager', 'admin'])): ?>
-                        <li class="nav-item">
-                            <a href="team-reports.html" class="nav-link">
-                                <i class="fa fa-users-meet"></i> Team Reports
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="reports.html" class="nav-link">
-                                <i class="fas fa-chart-bar"></i> Reports & Export
-                            </a>
-                        </li>
-                        <?php endif; ?>
-                        <?php if ($_SESSION['userRole'] === 'admin'): ?>
-                        <li class="nav-item">
-                            <a href="employees.html" class="nav-link">
-                                <i class="fa fa-users"></i> Employee Management
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="departments.html" class="nav-link">
-                                <i class="fa fa-folder"></i> Department Management
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="imports.html" class="nav-link">
-                                <i class="fa fa-upload"></i> Excel Import
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="audit-log.html" class="nav-link">
-                                <i class="fa fa-history"></i> Audit Log
-                            </a>
-                        </li>
-                        <?php endif; ?>
-                    </ul>
-                </nav>
-            </div>
-
-            <div class="col-md-10 main-content p-4">
+            <div class="col-12 main-content p-4">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h2><i class="fas fa-building me-2"></i>Company Management</h2>
-                    <?php if ($_SESSION['userRole'] === 'admin'): ?>
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCompanyModal">
-                        <i class="fas fa-user-plus me-2"></i> Add Company
+                    <button class="btn btn-primary" onclick="openAddCompanyForm()">
+                        <i class="fas fa-plus me-2"></i>Add Company
                     </button>
-                    <?php endif; ?>
                 </div>
 
                 <!-- Stats Cards -->
                 <div class="row mb-4">
-                    <div class="col-md-3">
-                        <div class="card text-white bg-primary mb-3" style="border: none;">
-                            <div class="card-header">Total Companies</div>
+                    <div class="col-md-4">
+                        <div class="card text-white bg-primary mb-3">
                             <div class="card-body">
+                                <h6 class="card-title">Total Companies</h6>
                                 <h3 id="totalCompanies">0</h3>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="card text-white bg-success mb-3" style="border: none;">
-                            <div class="card-header">Active</div>
+                    <div class="col-md-4">
+                        <div class="card text-white bg-success mb-3">
                             <div class="card-body">
+                                <h6 class="card-title">Active</h6>
                                 <h3 id="activeCompanies">0</h3>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="card text-white bg-warning mb-3" style="border: none;">
-                            <div class="card-header">Inactive</div>
+                    <div class="col-md-4">
+                        <div class="card text-white bg-warning mb-3">
                             <div class="card-body">
+                                <h6 class="card-title">Inactive</h6>
                                 <h3 id="inactiveCompanies">0</h3>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Add Company Form (inline card, toggled) -->
+                <div class="card mb-4" id="addCompanyCard" style="display:none;">
+                    <div class="card-header">
+                        <h5><i class="fas fa-building me-2"></i>Add New Company</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Company Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="newCompanyName" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" id="newCompanyDescription" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn btn-primary" onclick="addCompany()">Save Company</button>
+                        <button class="btn btn-outline-secondary" onclick="closeAddCompanyForm()">Cancel</button>
                     </div>
                 </div>
 
@@ -160,18 +78,19 @@
                     </div>
                     <div class="card-body p-0">
                         <div class="table-responsive">
-                            <table class="table mb-0">
+                            <table class="table table-hover mb-0">
                                 <thead>
                                     <tr>
                                         <th>Company ID</th>
                                         <th>Company Name</th>
                                         <th>Description</th>
                                         <th>Employees</th>
+                                        <th>Departments</th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody id="companiesTable">
-                                    <!-- Companies will be loaded here -->
+                                    <tr><td colspan="6" class="text-center text-muted">Loading...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -181,167 +100,135 @@
         </div>
     </div>
 
-    <!-- Add Company Modal -->
-    <div class="modal fade" id="addCompanyModal" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <form id="addCompanyForm">
-                    <div class="modal-header">
-                        <h5 class="modal-title"><i class="fas fa-building me-2"></i>Add New Company</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">Company Name</label>
-                                    <input type="text" class="form-control" id="newCompanyName" required>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">Description</label>
-                                    <textarea class="form-control" id="newCompanyDescription" rows="3"></textarea>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="submit" class="btn btn-primary">Save Company</button>
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/app.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            initLayout('Company Management');
+            // App.initLayout is invoked automatically by app.js when body has data-page-title.
             loadCompanies();
-
-            // Handle add company form submission
-            const addCompanyForm = document.getElementById('addCompanyForm');
-            if (addCompanyForm) {
-                addCompanyForm.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    const companyName = document.getElementById('newCompanyName').value.trim();
-                    const companyDescription = document.getElementById('newCompanyDescription').value.trim();
-
-                    if (!companyName) {
-                        App.toast('Company name is required', 'error');
-                        return;
-                    }
-
-                    App.api('createCompany', { name: companyName, description: companyDescription }, 'POST')
-                        .then(result => {
-                            if (result.success) {
-                                App.toast('Company added successfully', 'success');
-                                $('#addCompanyModal').modal('hide');
-                                loadCompanies();
-                            } else {
-                                App.toast('Error adding company: ' + (result.error || 'Unknown error'), 'error');
-                            }
-                        })
-                        .catch(err => {
-                            console.error('Error:', err);
-                            App.toast('Error adding company', 'error');
-                        });
-                });
-            }
         });
 
-        // Highlight current page
-        function highlightCurrentPage() {
-            const currentPage = window.location.pathname.split('/').pop();
-            document.querySelectorAll('.nav-link').forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === currentPage) {
-                    link.classList.add('active');
-                }
-            });
-        }
-
-        // Load companies from backend
         async function loadCompanies() {
-            highlightCurrentPage();
-
             try {
-                const result = await App.api('getAllUsers');
-
-                if (result.success && result.users) {
-                    displayCompanies(result.users);
-
-                    // Update stats
-                    updateCompanyStats(result.users);
+                const result = await App.api('getAllCompanies');
+                if (result && result.success) {
+                    renderCompaniesTable(result.companies || []);
+                    updateCompanyStats(result.companies || []);
                 } else {
-                    document.getElementById('companiesTable').innerHTML = `
-                        <tr>
-                            <td colspan="5" class="text-center">No companies found.</td>
-                        </tr>
-                    `;
+                    document.getElementById('companiesTable').innerHTML =
+                        '<tr><td colspan="6" class="text-center">No companies found.</td></tr>';
+                    updateCompanyStats([]);
                 }
-            } catch (e) {
-                console.error('Error loading companies:', e);
-                document.getElementById('companiesTable').innerHTML = `
-                    <tr>
-                        <td colspan="5" class="text-center text-danger">Error loading companies. Please try again.</td>
-                    </tr>
-                `;
+            } catch (err) {
+                console.error('Error loading companies:', err);
+                App.toast('Error loading companies', 'error');
+                document.getElementById('companiesTable').innerHTML =
+                    '<tr><td colspan="6" class="text-center text-danger">Error loading companies.</td></tr>';
             }
         }
 
-        function displayCompanies(users) {
-            const table = document.getElementById('companiesTable');
-
-            if (!users || users.length === 0) {
-                table.innerHTML = `
-                    <tr>
-                        <td colspan="5" class="text-center">No companies found.</td>
-                    </tr>
-                `;
+        function renderCompaniesTable(companies) {
+            const tableBody = document.getElementById('companiesTable');
+            if (!companies || companies.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" class="text-center">No companies found.</td></tr>';
                 return;
             }
-
-            // Group users by company
-            const companies = [...new Set(users.map(u => u.company).filter(Boolean))];
-
             let html = '';
-            companies.forEach(companyName => {
-                const companyUsers = users.filter(u => u.company === companyName);
-                const activeCount = companyUsers.filter(u => u.isActive !== false).length;
-
+            companies.forEach(company => {
+                const id = company.id || company.companyId || '';
+                const name = company.name || company.companyName || '';
+                const description = company.description || '';
+                const empCount = company.employeeCount != null ? company.employeeCount : '';
+                const deptCount = company.departmentCount != null ? company.departmentCount : '';
                 html += `
                 <tr>
-                    <td>${escapeHtml(companyName)}</td>
-                    <td>${escapeHtml(companyName)}</td>
-                    <td>${escapeHtml('Company description placeholder')}</td>
-                    <td>${activeCount}</td>
+                    <td>${App.escapeHtml(id)}</td>
+                    <td>${App.escapeHtml(name)}</td>
+                    <td>${App.escapeHtml(description)}</td>
+                    <td>${empCount}</td>
+                    <td>${deptCount}</td>
                     <td>
-                        <button class="btn btn-sm btn-outline-primary">Manage</button>
+                        <button class="btn btn-sm btn-outline-primary me-2" onclick="editCompany('${App.escapeHtml(id)}')">Edit</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deactivateCompany('${App.escapeHtml(id)}')">Deactivate</button>
                     </td>
                 </tr>`;
             });
-
-            table.innerHTML = html;
+            tableBody.innerHTML = html;
         }
 
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        function updateCompanyStats(users) {
-            const companies = [...new Set(users.map(u => u.company).filter(Boolean))];
+        function updateCompanyStats(companies) {
             const total = companies.length;
-            const active = companies.filter(c => users.some(u => u.company === c && u.isActive !== false)).length;
-
+            // Backend getAllCompanies does not return isActive; treat all as active for now.
             document.getElementById('totalCompanies').textContent = total;
-            document.getElementById('activeCompanies').textContent = active;
-            document.getElementById('inactiveCompanies').textContent = total - active;
+            document.getElementById('activeCompanies').textContent = total;
+            document.getElementById('inactiveCompanies').textContent = 0;
+        }
+
+        function openAddCompanyForm() {
+            document.getElementById('addCompanyCard').style.display = '';
+            document.getElementById('newCompanyName').value = '';
+            document.getElementById('newCompanyDescription').value = '';
+        }
+
+        function closeAddCompanyForm() {
+            document.getElementById('addCompanyCard').style.display = 'none';
+        }
+
+        async function addCompany() {
+            const name = document.getElementById('newCompanyName').value.trim();
+            const description = document.getElementById('newCompanyDescription').value.trim();
+            if (!name) {
+                App.toast('Company name is required', 'error');
+                return;
+            }
+            try {
+                const result = await App.api('createCompany', { name: name, description: description });
+                if (result && result.success) {
+                    App.toast('Company added successfully', 'success');
+                    closeAddCompanyForm();
+                    loadCompanies();
+                } else {
+                    App.toast('Error adding company: ' + (result.error || 'Unknown error'), 'error');
+                }
+            } catch (err) {
+                console.error('Error adding company:', err);
+                App.toast('Error adding company', 'error');
+            }
+        }
+
+        async function editCompany(id) {
+            const name = prompt('Enter new company name (leave blank to keep current):');
+            if (name === null) return;
+            const description = prompt('Enter new description (leave blank to keep current):');
+            if (description === null) return;
+            try {
+                const result = await App.api('updateCompany', { id: id, name: name || undefined, description: description || undefined });
+                if (result && result.success) {
+                    App.toast('Company updated successfully', 'success');
+                    loadCompanies();
+                } else {
+                    App.toast('Error updating company: ' + (result.error || 'Unknown error'), 'error');
+                }
+            } catch (err) {
+                console.error('Error updating company:', err);
+                App.toast('Error updating company', 'error');
+            }
+        }
+
+        async function deactivateCompany(id) {
+            if (!confirm('Are you sure you want to deactivate this company?')) return;
+            try {
+                const result = await App.api('deactivateCompany', { id: id });
+                if (result && result.success) {
+                    App.toast('Company deactivated successfully', 'success');
+                    loadCompanies();
+                } else {
+                    App.toast('Error deactivating company: ' + (result.error || 'Unknown error'), 'error');
+                }
+            } catch (err) {
+                console.error('Error deactivating company:', err);
+                App.toast('Error deactivating company', 'error');
+            }
         }
     </script>
 </body>

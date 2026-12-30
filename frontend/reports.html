@@ -3,438 +3,280 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Weekly Task Reporting System - Reports & Export</title>
+    <title>Reports & Export</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        .card { margin-bottom: 20px; border: none; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .card-header { background: #f8f9fa; border-bottom: 1px solid #e3e6e8; border-radius: 8px 8px 0 0; padding: 15px 20px; }
-        .card-body { padding: 20px; }
-        .form-label { font-weight: 500; color: #495057; }
-        .filter-chip { background: #e9ecef; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; margin: 2px; }
-        .filter-chip.active { background: #667eea; color: white; }
-        .report-section { margin: 30px 0; }
-        .report-section h3 { margin-top: 0; color: #495057; }
-        .export-options { background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; }
-        .export-options h4 { margin-top: 0; margin-bottom: 20px; color: #495057; }
-        .export-options .btn { width: 100%; margin: 5px 0; }
-    </style>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
-    <!-- Topbar -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-white mb-3 shadow">
-        <div class="container">
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="dashboard.html">Dashboard</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="tasks.html">My Tasks</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="weekly-report.html">Weekly Report</a>
-                    </li>
-                    <?php if (isset($_SESSION['userRole']) && in_array($_SESSION['userRole'], ['manager', 'admin'])): ?>
-                    <li class="nav-item">
-                        <a class="nav-link" href="team-reports.html">Team Reports</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="reports.html">Reports & Export</a>
-                    </li>
-                    <?php endif; ?>
-                    <?php if ($_SESSION['userRole'] === 'admin'): ?>
-                    <li class="nav-item">
-                        <a class="nav-link" href="employees.html">Employee Management</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="companies.html">Company Management</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="departments.html">Department Management</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="imports.html">Excel Import</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="audit-log.html">Audit Log</a>
-                    </li>
-                    <?php endif; ?>
-                </ul>
-            </div>
-        </div>
-    </nav>
-
+<body data-page-title="Reports & Export">
     <div class="container-fluid">
         <div class="row">
-            <div class="col-md-2 sidebar py-3">
-                <h4 class="text-center mb-4"><i class="fas fa-chart-bar me-2"></i>WMS</h4>
-                <nav>
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a href="dashboard.html" class="nav-link">
-                                <i class="fas fa-tachometer-alt"></i> Dashboard
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="tasks.html" class="nav-link">
-                                <i class="fas fa-list"></i> My Tasks
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="weekly-report.html" class="nav-link">
-                                <i class="fas fa-file-alt"></i> Weekly Report
-                            </a>
-                        </li>
-                        <?php if (isset($_SESSION['userRole']) && in_array($_SESSION['userRole'], ['manager', 'admin'])): ?>
-                        <li class="nav-item">
-                            <a href="team-reports.html" class="nav-link">
-                                <i class="fas fa-users-meet"></i> Team Reports
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="reports.html" class="nav-link">
-                                <i class="fas fa-chart-bar"></i> Reports & Export
-                            </a>
-                        </li>
-                        <?php endif; ?>
-                        <?php if ($_SESSION['userRole'] === 'admin'): ?>
-                        <li class="nav-item">
-                            <a href="employees.html" class="nav-link">
-                                <i class="fas fa-users"></i> Employee Management
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="companies.html" class="nav-link">
-                                <i class="fas fa-building"></i> Company Management
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="departments.html" class="nav-link">
-                                <i class="fas fa-folder"></i> Department Management
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="imports.html" class="nav-link">
-                                <i class="fas fa-upload"></i> Excel Import
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="audit-log.html" class="nav-link">
-                                <i class="fas fa-history"></i> Audit Log
-                            </a>
-                        </li>
-                        <?php endif; ?>
-                    </ul>
-                </nav>
-            </div>
-
-            <div class="col-md-10 main-content p-4">
+            <div class="col-12 main-content p-4">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h2><i class="fas fa-chart-bar me-2"></i>Reports & Export</h2>
-                    <span class="badge bg-secondary">Admin/Manager</span>
+                    <div class="btn-group">
+                        <button class="btn btn-outline-primary" onclick="exportReport('excel')">
+                            <i class="fas fa-file-excel me-2"></i>Export Excel
+                        </button>
+                        <button class="btn btn-outline-danger" onclick="exportReport('pdf')">
+                            <i class="fas fa-file-pdf me-2"></i>Export PDF
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Filter Section -->
-                <div class="card export-options">
-                    <div class="card-header">
-                        <h4>Report Filters</h4>
-                    </div>
+                <!-- Filters -->
+                <div class="card mb-4">
+                    <div class="card-header"><h5>Filters</h5></div>
                     <div class="card-body">
                         <div class="row g-3">
-                            <div class="col-sm-3">
-                                <select id="reportWeekFilter" class="form-select">
-                                    <option value="">All Weeks</option>
-                                    <option value="Current">Current Week</option>
-                                </select>
+                            <div class="col-md-3">
+                                <label class="form-label">Reporting Week</label>
+                                <input type="text" class="form-control" id="filterWeek" placeholder="e.g. 2026-W01">
                             </div>
-                            <div class="col-sm-3">
-                                <select id="reportCompanyFilter" class="form-select">
+                            <div class="col-md-3">
+                                <label class="form-label">Company</label>
+                                <select class="form-select" id="filterCompany">
                                     <option value="">All Companies</option>
                                 </select>
                             </div>
-                            <div class="col-sm-3">
-                                <select id="reportDepartmentFilter" class="form-select">
+                            <div class="col-md-3">
+                                <label class="form-label">Department</label>
+                                <select class="form-select" id="filterDepartment">
                                     <option value="">All Departments</option>
                                 </select>
                             </div>
-                            <div class="col-sm-3">
-                                <select id="reportStatusFilter" class="form-select">
-                                    <option value="">All Statuses</option>
+                            <div class="col-md-3">
+                                <label class="form-label">Employee</label>
+                                <select class="form-select" id="filterEmployee">
+                                    <option value="">All Employees</option>
                                 </select>
+                            </div>
+                        </div>
+                        <div class="row g-3 mt-3">
+                            <div class="col-md-3">
+                                <label class="form-label">Task Status</label>
+                                <select class="form-select" id="filterStatus">
+                                    <option value="">All Statuses</option>
+                                    <option>Not Started</option>
+                                    <option>In Progress</option>
+                                    <option>Pending</option>
+                                    <option>Completed</option>
+                                    <option>On Hold</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Priority</label>
+                                <select class="form-select" id="filterPriority">
+                                    <option value="">All Priorities</option>
+                                    <option>Low</option>
+                                    <option>Medium</option>
+                                    <option>High</option>
+                                    <option>Critical</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button class="btn btn-primary w-100" onclick="loadReports()"><i class="fas fa-search me-2"></i>Filter</button>
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button class="btn btn-outline-secondary w-100" onclick="resetFilters()"><i class="fas fa-times me-2"></i>Reset</button>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Report Types -->
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="report-section">
-                            <h3><i class="fas fa-user me-2"></i>Individual Employee Report</h3>
-                            <button class="btn btn-outline-primary w-100 mb-2" onclick="generateIndividualReport()">Generate</button>
-                            <div id="individualReportResult"></div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="report-section">
-                            <h3><i class="fas fa-users me-2"></i>Manager Team Report</h3>
-                            <button class="btn btn-outline-primary w-100 mb-2" onclick="generateTeamReport()">Generate</button>
-                            <div id="teamReportResult"></div>
-                        </div>
-                    </div>
-                </div>
+                <!-- Report type tabs -->
+                <ul class="nav nav-tabs mb-4" id="reportTabs">
+                    <li class="nav-item"><a class="nav-link active" href="#tabIndividual" data-bs-toggle="tab">Individual Report</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tabTeam" data-bs-toggle="tab">Team Report</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tabCompany" data-bs-toggle="tab">Company Report</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tabPending" data-bs-toggle="tab">Pending Tasks</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tabOverdue" data-bs-toggle="tab">Overdue Tasks</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tabCompleted" data-bs-toggle="tab">Completed Tasks</a></li>
+                </ul>
 
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="report-section">
-                            <h3><i class="fas fa-building me-2"></i>Company-wide Report</h3>
-                            <button class="btn btn-outline-primary w-100 mb-2" onclick="generateCompanyReport()">Generate</button>
-                            <div id="companyReportResult"></div>
+                <div class="tab-content" id="reportTabContent">
+                    <div class="tab-pane fade show active" id="tabIndividual">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <p class="text-muted">Generate an individual employee weekly report. Uses the filters above.</p>
+                                <button class="btn btn-primary" onclick="generateReport('individual')"><i class="fas fa-user me-2"></i>Generate Individual Report</button>
+                            </div>
                         </div>
+                        <div id="resultIndividual" class="mt-3"></div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="report-section">
-                            <h3><i class="fas fa-clock me-2"></i>Pending Task Report</h3>
-                            <button class="btn btn-outline-primary w-100 mb-2" onclick="generatePendingReport()">Generate</button>
-                            <div id="pendingReportResult"></div>
+                    <div class="tab-pane fade" id="tabTeam">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <p class="text-muted">Generate a consolidated manager team weekly report.</p>
+                                <button class="btn btn-primary" onclick="generateReport('team')"><i class="fas fa-users me-2"></i>Generate Team Report</button>
+                            </div>
                         </div>
+                        <div id="resultTeam" class="mt-3"></div>
                     </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="report-section">
-                            <h3><i class="fas fa-exclamation-triangle me-2"></i>Overdue Task Report</h3>
-                            <button class="btn btn-outline-primary w-100 mb-2" onclick="generateOverdueReport()">Generate</button>
-                            <div id="overdueReportResult"></div>
+                    <div class="tab-pane fade" id="tabCompany">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <p class="text-muted">Generate a company-wide weekly report (Admin only).</p>
+                                <button class="btn btn-primary" onclick="generateReport('company')"><i class="fas fa-building me-2"></i>Generate Company Report</button>
+                            </div>
                         </div>
+                        <div id="resultCompany" class="mt-3"></div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="report-section">
-                            <h3><i class="fas fa-check-circle me-2"></i>Completed Task Report</h3>
-                            <button class="btn btn-outline-primary w-100 mb-2" onclick="generateCompletedReport()">Generate</button>
-                            <div id="completedReportResult"></div>
+                    <div class="tab-pane fade" id="tabPending">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <p class="text-muted">List pending tasks.</p>
+                                <button class="btn btn-primary" onclick="generateReport('pending')"><i class="fas fa-clock me-2"></i>Generate Pending Report</button>
+                            </div>
                         </div>
+                        <div id="resultPending" class="mt-3"></div>
                     </div>
-                </div>
-
-                <!-- Export Buttons -->
-                <div class="mt-4">
-                    <button class="btn btn-secondary me-2" onclick="exportCurrentReport('excel')">Export Current to Excel</button>
-                    <button class="btn btn-primary" onclick="exportCurrentReport('pdf')">Export Current to PDF</button>
+                    <div class="tab-pane fade" id="tabOverdue">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <p class="text-muted">List overdue tasks.</p>
+                                <button class="btn btn-primary" onclick="generateReport('overdue')"><i class="fas fa-exclamation-triangle me-2"></i>Generate Overdue Report</button>
+                            </div>
+                        </div>
+                        <div id="resultOverdue" class="mt-3"></div>
+                    </div>
+                    <div class="tab-pane fade" id="tabCompleted">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <p class="text-muted">List completed tasks.</p>
+                                <button class="btn btn-primary" onclick="generateReport('completed')"><i class="fas fa-check me-2"></i>Generate Completed Report</button>
+                            </div>
+                        </div>
+                        <div id="resultCompleted" class="mt-3"></div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/app.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            initLayout();
-            loadReportFilters();
+            loadFilterOptions();
         });
 
-        // Highlight current page
-        function highlightCurrentPage() {
-            const currentPage = window.location.pathname.split('/').pop();
-            document.querySelectorAll('.nav-link').forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === currentPage) {
-                    link.classList.add('active');
-                }
-            });
-        }
-
-        // Load filter options from backend
-        async function loadReportFilters() {
+        async function loadFilterOptions() {
             try {
-                const [companies, departments] = await Promise.all([
-                    App.api('getAllCompanies'),
-                    App.api('getAllDepartments')
-                ]);
-
-                if (companies.success && companies.companies) {
-                    const companyFilter = document.getElementById('reportCompanyFilter');
-                    companyFilter.innerHTML = '<option value="">All Companies</option>';
-                    companies.companies.forEach(company => {
-                        const option = document.createElement('option');
-                        option.value = company.id;
-                        option.textContent = company.name;
-                        companyFilter.appendChild(option);
+                const companiesResult = await App.api('getAllCompanies');
+                const companySelect = document.getElementById('filterCompany');
+                if (companySelect && companiesResult && companiesResult.success) {
+                    let html = '<option value="">All Companies</option>';
+                    (companiesResult.companies || []).forEach(c => {
+                        const id = c.id || c.companyId || '';
+                        const name = c.name || c.companyName || '';
+                        html += `<option value="${App.escapeHtml(id)}">${App.escapeHtml(name)}</option>`;
                     });
+                    companySelect.innerHTML = html;
                 }
-
-                if (departments.success && departments.departments) {
-                    const deptFilter = document.getElementById('reportDepartmentFilter');
-                    deptFilter.innerHTML = '<option value="">All Departments</option>';
-                    departments.departments.forEach(dept => {
-                        const option = document.createElement('option');
-                        option.value = dept.id;
-                        option.textContent = dept.name;
-                        deptFilter.appendChild(option);
-                    });
-                }
-            } catch (e) {
-                console.error('Error loading filters:', e);
+            } catch (err) {
+                console.error('Error loading filters:', err);
             }
         }
 
-        // Generate individual employee report
-        async function generateIndividualReport() {
-            const weekFilter = document.getElementById('reportWeekFilter').value;
-            const companyFilter = document.getElementById('reportCompanyFilter').value;
-            const deptFilter = document.getElementById('reportDepartmentFilter').value;
-            const statusFilter = document.getElementById('reportStatusFilter').value;
-
-            const result = await App.api('generateIndividualReport', {
-                week: weekFilter,
-                company: companyFilter,
-                department: deptFilter,
-                status: statusFilter
-            });
-
-            displayReportResult('individualReportResult', result, 'Individual Report');
+        async function loadReports() {
+            const filters = {
+                week: document.getElementById('filterWeek').value,
+                company: document.getElementById('filterCompany').value,
+                department: document.getElementById('filterDepartment').value,
+                employee: document.getElementById('filterEmployee').value,
+                status: document.getElementById('filterStatus').value,
+                priority: document.getElementById('filterPriority').value
+            };
+            try {
+                const result = await App.api('generateReport', { type: 'company', filters: filters });
+                if (result && result.success) {
+                    renderReportResult('resultIndividual', result.data || {});
+                    App.toast('Report generated', 'success');
+                } else {
+                    App.toast('Error generating report: ' + (result.error || 'Unknown error'), 'error');
+                }
+            } catch (err) {
+                console.error('Error generating report:', err);
+                App.toast('Error generating report', 'error');
+            }
         }
 
-        // Generate manager team report
-        async function generateTeamReport() {
-            const weekFilter = document.getElementById('reportWeekFilter').value;
-            const companyFilter = document.getElementById('reportCompanyFilter').value;
-            const deptFilter = document.getElementById('reportDepartmentFilter').value;
-            const statusFilter = document.getElementById('reportStatusFilter').value;
-
-            const result = await App.api('generateTeamReport', {
-                week: weekFilter,
-                company: companyFilter,
-                department: deptFilter,
-                status: statusFilter
-            });
-
-            displayReportResult('teamReportResult', result, 'Team Report');
+        async function generateReport(type) {
+            const filters = {
+                week: document.getElementById('filterWeek').value,
+                company: document.getElementById('filterCompany').value,
+                department: document.getElementById('filterDepartment').value,
+                employee: document.getElementById('filterEmployee').value,
+                status: document.getElementById('filterStatus').value,
+                priority: document.getElementById('filterPriority').value
+            };
+            const resultId = 'result' + type.charAt(0).toUpperCase() + type.slice(1);
+            try {
+                const result = await App.api('generateReport', { type: type, filters: filters });
+                if (result && result.success) {
+                    renderReportResult(resultId, result.data || {});
+                    App.toast(type + ' report generated', 'success');
+                } else {
+                    App.toast('Error generating ' + type + ' report: ' + (result.error || 'Unknown error'), 'error');
+                }
+            } catch (err) {
+                console.error('Error generating ' + type + ' report:', err);
+                App.toast('Error generating report', 'error');
+            }
         }
 
-        // Generate company-wide report
-        async function generateCompanyReport() {
-            const weekFilter = document.getElementById('reportWeekFilter').value;
-            const companyFilter = document.getElementById('reportCompanyFilter').value;
-            const deptFilter = document.getElementById('reportDepartmentFilter').value;
-            const statusFilter = document.getElementById('reportStatusFilter').value;
-
-            const result = await App.api('generateCompanyReport', {
-                week: weekFilter,
-                company: companyFilter,
-                department: deptFilter,
-                status: statusFilter
-            });
-
-            displayReportResult('companyReportResult', result, 'Company Report');
-        }
-
-        // Generate pending task report
-        async function generatePendingReport() {
-            const weekFilter = document.getElementById('reportWeekFilter').value;
-            const companyFilter = document.getElementById('reportCompanyFilter').value;
-            const deptFilter = document.getElementById('reportDepartmentFilter').value;
-            const statusFilter = document.getElementById('reportStatusFilter').value;
-
-            const result = await App.api('generatePendingReport', {
-                week: weekFilter,
-                company: companyFilter,
-                department: deptFilter,
-                status: statusFilter
-            });
-
-            displayReportResult('pendingReportResult', result, 'Pending Report');
-        }
-
-        // Generate overdue task report
-        async function generateOverdueReport() {
-            const weekFilter = document.getElementById('reportWeekFilter').value;
-            const companyFilter = document.getElementById('reportCompanyFilter').value;
-            const deptFilter = document.getElementById('reportDepartmentFilter').value;
-            const statusFilter = document.getElementById('reportStatusFilter').value;
-
-            const result = await App.api('generateOverdueReport', {
-                week: weekFilter,
-                company: companyFilter,
-                department: deptFilter,
-                status: statusFilter
-            });
-
-            displayReportResult('overdueReportResult', result, 'Overdue Report');
-        }
-
-        // Generate completed task report
-        async function generateCompletedReport() {
-            const weekFilter = document.getElementById('reportWeekFilter').value;
-            const companyFilter = document.getElementById('reportCompanyFilter').value;
-            const deptFilter = document.getElementById('reportDepartmentFilter').value;
-            const statusFilter = document.getElementById('reportStatusFilter').value;
-
-            const result = await App.api('generateCompletedReport', {
-                week: weekFilter,
-                company: companyFilter,
-                department: deptFilter,
-                status: statusFilter
-            });
-
-            displayReportResult('completedReportResult', result, 'Completed Report');
-        }
-
-        // Display report result
-        function displayReportResult(elementId, result, reportType) {
-            const container = document.getElementById(elementId);
-
-            if (!result.success) {
-                container.innerHTML = `<div class="alert alert-danger">Error: ${result.error || 'Failed to generate report'}</div>`;
+        function renderReportResult(containerId, data) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            if (!data || Object.keys(data).length === 0) {
+                container.innerHTML = '<div class="alert alert-info">No data available for this report.</div>';
                 return;
             }
-
-            if (!result.data || result.data.length === 0) {
-                container.innerHTML = `<div class="alert alert-info">No data found matching the selected filters.</div>`;
-                return;
-            }
-
-            // Format data for display
-            let html = `<h5>${reportType} Results</h5>`;
-
-            if (reportType === 'Individual Report' && result.employee) {
-                html += `<p><strong>Employee:</strong> ${result.employee.name}</p>`;
-                html += `<p><strong>Week:</strong> ${result.week}</p>`;
-                html += `<pre>${JSON.stringify(result.data, null, 2)}</pre>`;
-            } else if (reportType === 'Team Report' && result.manager) {
-                html += `<p><strong>Manager:</strong> ${result.manager.name}</p>`;
-                html += `<p><strong>Team:</strong> ${result.teamSize} employees</p>`;
-                html += `<pre>${JSON.stringify(result.data, null, 2)}</pre>`;
-            } else if (reportType === 'Company Report' && result.company) {
-                html += `<p><strong>Company:</strong> ${result.company}</p>`;
-                html += `<pre>${JSON.stringify(result.data, null, 2)}</pre>`;
-            } else {
-                html += `<pre>${JSON.stringify(result.data, null, 2)}</pre>`;
-            }
-
+            let html = '<table class="table table-sm table-striped"><thead><tr>';
+            const firstKey = Object.keys(data)[0];
+            const rows = Array.isArray(data[firstKey]) ? data[firstKey] : [data];
+            const cols = Object.keys(rows[0] || {});
+            cols.forEach(c => { html += '<th>' + App.escapeHtml(c) + '</th>'; });
+            html += '</tr></thead><tbody>';
+            rows.forEach(row => {
+                html += '<tr>';
+                cols.forEach(c => { html += '<td>' + App.escapeHtml(String(row[c] ?? '')) + '</td>'; });
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
             container.innerHTML = html;
         }
 
-        function exportCurrentReport(format) {
-            const weekFilter = document.getElementById('reportWeekFilter').value;
-            const companyFilter = document.getElementById('reportCompanyFilter').value;
-            const deptFilter = document.getElementById('reportDepartmentFilter').value;
-            const statusFilter = document.getElementById('reportStatusFilter').value;
+        async function exportReport(format) {
+            const filters = {
+                week: document.getElementById('filterWeek').value,
+                company: document.getElementById('filterCompany').value,
+                department: document.getElementById('filterDepartment').value,
+                employee: document.getElementById('filterEmployee').value,
+                status: document.getElementById('filterStatus').value,
+                priority: document.getElementById('filterPriority').value
+            };
+            try {
+                const result = await App.api('exportReport', { format: format, filters: filters });
+                if (result && result.success) {
+                    App.toast('Export ready: ' + (result.downloadUrl || result.fileName || 'report'), 'success');
+                } else {
+                    App.toast('Export failed: ' + (result.error || 'Unknown error'), 'error');
+                }
+            } catch (err) {
+                console.error('Error exporting:', err);
+                App.toast('Error exporting report', 'error');
+            }
+        }
 
-            App.api('exportReport', {
-                format: format,
-                week: weekFilter,
-                company: companyFilter,
-                department: deptFilter,
-                status: statusFilter
-            });
-
-            showToast('info', `Export to ${format.toUpperCase()} initiated`);
+        function resetFilters() {
+            document.getElementById('filterWeek').value = '';
+            document.getElementById('filterCompany').value = '';
+            document.getElementById('filterDepartment').value = '';
+            document.getElementById('filterEmployee').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterPriority').value = '';
         }
     </script>
 </body>
