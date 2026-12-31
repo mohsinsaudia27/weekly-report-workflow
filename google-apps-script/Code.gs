@@ -10,15 +10,40 @@ const WEEKLY_WEEK = PropertiesService.getScriptProperties().getProperty('WEEKLY_
 // Per-request identity (set at the start of doGet). Falls back to Google Workspace session.
 let currentRequestEmail = null;
 
+// Per-request event object (used by respond() to read the JSONP `callback` param).
+let currentRequestEvent = null;
+
 // Send a JSON response with CORS headers so cross-origin frontends (e.g. GitHub Pages)
 // can read the body via fetch().
 function sendJson(obj) {
-  const output = ContentService.createTextOutput(JSON.stringify(obj || {}));
+  const output = respond(obj || {});
   output.setMimeType(ContentService.MIME_TYPE_JSON);
   // Allow cross-origin requests from any origin (GitHub Pages, local dev, etc.)
   output.appendHeader('Access-Control-Allow-Origin', '*');
   output.appendHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   output.appendHeader('Access-Control-Allow-Headers', 'Content-Type');
+  return output;
+}
+
+// Send a JSON response, with JSONP callback wrapping when a `callback` query
+// parameter is present. JSONP lets a GitHub Pages frontend call the Apps Script
+// web app cross-origin despite the 302 redirect that script.google.com issues
+// (which browsers block for CORS fetch). When no callback is given, CORS
+// headers are attached so plain fetch() also works.
+function respond(obj) {
+  const json = JSON.stringify(obj || {});
+  const callback = currentRequestEvent && currentRequestEvent.parameter ? String(currentRequestEvent.parameter.callback || '') : '';
+  const output = callback
+    ? ContentService.createTextOutput(callback + '(' + json + ');')
+    : ContentService.createTextOutput(json);
+  if (callback) {
+    output.setMimeType(ContentService.MIME_TYPE_JAVASCRIPT);
+  } else {
+    output.setMimeType(ContentService.MIME_TYPE_JSON);
+    output.appendHeader('Access-Control-Allow-Origin', '*');
+    output.appendHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    output.appendHeader('Access-Control-Allow-Headers', 'Content-Type');
+  }
   return output;
 }
 
@@ -213,6 +238,7 @@ function checkPermission(requiredRole) {
 
 // Export functions for frontend
 function doGet(e) {
+  currentRequestEvent = e;
   resolveCallerEmail(e);
 
   const action = e.parameter?.action;
@@ -227,10 +253,7 @@ function doGet(e) {
 
   // Login check
   if (!userEmail) {
-    return ContentService.createTextOutput(JSON.stringify({
-      authenticated: false,
-      loginUrl: 'login.html'
-    })).setMimeType(ContentService.MIME_TYPE_JSON);
+    return respond({ authenticated: false, loginUrl: 'login.html' });
   }
 
   // Dispatch to appropriate handler
@@ -302,9 +325,9 @@ function doGet(e) {
     case 'getAuditLog':
       return getAuditLog(e);
     default:
-      return ContentService.createTextOutput(JSON.stringify({
+      return respond({
         error: 'Invalid action'
-      })).setMimeType(ContentService.MIME_TYPE_JSON);
+      });
   }
 }
 
@@ -428,10 +451,10 @@ function getUserTasks() {
 // Create a new task
 function createTask(e) {
   if (!checkPermission('manager')) {
-    return ContentService.createTextOutput(JSON.stringify({
+    return respond({
       success: false,
       error: 'Unauthorized - Manager permission required'
-    })).setMimeType(ContentService.MIME_TYPE_JSON);
+    });
   }
 
   try {
@@ -488,10 +511,10 @@ function createTask(e) {
 // Update a task
 function updateTask(e) {
   if (!checkPermission('manager')) {
-    return ContentService.createTextOutput(JSON.stringify({
+    return respond({
       success: false,
       error: 'Unauthorized - Manager permission required'
-    })).setMimeType(ContentService.MIME_TYPE_JSON);
+    });
   }
 
   try {
@@ -530,10 +553,10 @@ function updateTask(e) {
 // Submit weekly report
 function submitWeeklyReport(e) {
   if (!checkPermission('employee')) {
-    return ContentService.createTextOutput(JSON.stringify({
+    return respond({
       success: false,
       error: 'Unauthorized - Employee permission required'
-    })).setMimeType(ContentService.MIME_TYPE_JSON);
+    });
   }
 
   try {
@@ -797,10 +820,10 @@ function getDashboardData() {
 // Import Excel file
 function importExcel(e) {
   if (!checkPermission('admin')) {
-    return ContentService.createTextOutput(JSON.stringify({
+    return respond({
       success: false,
       error: 'Unauthorized - Administrator permission required'
-    })).setMimeType(ContentService.MIME_TYPE_JSON);
+    });
   }
 
   try {
@@ -893,10 +916,10 @@ function authenticate(e) {
   const userRole = getUserRole();
 
   if (!userEmail) {
-    return ContentService.createTextOutput(JSON.stringify({
+    return respond({
       success: false,
       error: 'No authenticated user found'
-    })).setMimeType(ContentService.MIME_TYPE_JSON);
+    });
   }
 
   let userName = '';
@@ -927,16 +950,16 @@ function authenticate(e) {
 
   // Only registered users may log in
   if (!foundInSheet) {
-    return ContentService.createTextOutput(JSON.stringify({
+    return respond({
       success: false,
       authenticated: false,
       error: 'Your Google account (' + userEmail + ') is not registered in the system. Contact an administrator.'
-    })).setMimeType(ContentService.MIME_TYPE_JSON);
+    });
   }
 
   logAction(userEmail, 'login', userEmail, 'User authenticated');
 
-  return ContentService.createTextOutput(JSON.stringify({
+  return respond({
     success: true,
     authenticated: true,
     email: userEmail,
@@ -945,7 +968,7 @@ function authenticate(e) {
     company: company,
     department: department,
     managerEmail: managerEmail
-  })).setMimeType(ContentService.MIME_TYPE_JSON);
+  });
 }
 
 // Update task progress (employee can update their own task)
@@ -955,10 +978,10 @@ function updateTaskProgress(e) {
   const status = e.parameter.status;
 
   if (!taskId) {
-    return ContentService.createTextOutput(JSON.stringify({
+    return respond({
       success: false,
       error: 'Task ID is required'
-    })).setMimeType(ContentService.MIME_TYPE_JSON);
+    });
   }
 
   const userEmail = getCurrentUser();
@@ -981,18 +1004,18 @@ function updateTaskProgress(e) {
     }
 
     if (foundRow === -1) {
-      return ContentService.createTextOutput(JSON.stringify({
+      return respond({
         success: false,
         error: 'Task not found'
-      })).setMimeType(ContentService.MIME_TYPE_JSON);
+      });
     }
 
     // Permission check: employee can only update their own tasks; manager/admin can update any
     if (userRole === 'employee' && taskOwnerEmail !== userEmail) {
-      return ContentService.createTextOutput(JSON.stringify({
+      return respond({
         success: false,
         error: 'Unauthorized - You can only update your own tasks'
-      })).setMimeType(ContentService.MIME_TYPE_JSON);
+      });
     }
 
     if (progress !== undefined && !isNaN(progress)) {
@@ -1010,14 +1033,14 @@ function updateTaskProgress(e) {
 
     logAction(userEmail, 'task_update', taskId, `Progress updated: ${progress}%, Status: ${status}`);
 
-    return ContentService.createTextOutput(JSON.stringify({
+    return respond({
       success: true
-    })).setMimeType(ContentService.MIME_TYPE_JSON);
+    });
   } catch (e) {
-    return ContentService.createTextOutput(JSON.stringify({
+    return respond({
       success: false,
       error: e.message
-    })).setMimeType(ContentService.MIME_TYPE_JSON);
+    });
   }
 }
 
@@ -1031,10 +1054,10 @@ function updateWeeklyUpdate(e) {
   const nextWeekPlan = e.parameter.nextWeekPlan;
 
   if (!submissionId) {
-    return ContentService.createTextOutput(JSON.stringify({
+    return respond({
       success: false,
       error: 'Submission ID is required'
-    })).setMimeType(ContentService.MIME_TYPE_JSON);
+    });
   }
 
   const userEmail = getCurrentUser();
@@ -1056,18 +1079,18 @@ function updateWeeklyUpdate(e) {
     }
 
     if (foundRow === -1) {
-      return ContentService.createTextOutput(JSON.stringify({
+      return respond({
         success: false,
         error: 'Submission not found'
-      })).setMimeType(ContentService.MIME_TYPE_JSON);
+      });
     }
 
     // Permission check: employee can only update their own submissions; admin can update any
     if (userRole === 'employee' && subOwnerEmail !== userEmail) {
-      return ContentService.createTextOutput(JSON.stringify({
+      return respond({
         success: false,
         error: 'Unauthorized - You can only update your own submissions'
-      })).setMimeType(ContentService.MIME_TYPE_JSON);
+      });
     }
 
     if (progress !== undefined && !isNaN(progress)) {
@@ -1090,14 +1113,14 @@ function updateWeeklyUpdate(e) {
 
     logAction(userEmail, 'weekly_update', submissionId, `Weekly update updated: ${submissionId}`);
 
-    return ContentService.createTextOutput(JSON.stringify({
+    return respond({
       success: true
-    })).setMimeType(ContentService.MIME_TYPE_JSON);
+    });
   } catch (e) {
-    return ContentService.createTextOutput(JSON.stringify({
+    return respond({
       success: false,
       error: e.message
-    })).setMimeType(ContentService.MIME_TYPE_JSON);
+    });
   }
 }
 
@@ -1227,28 +1250,28 @@ function getUserDepartment() {
 // These adapt module functions (which return raw values) into ContentService responses.
 
 function _json(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MIME_TYPE_JSON);
+  return respond(obj);
 }
 
 function getAllUsersHandler(e) {
   try {
-    if (!checkPermission('admin')) return _json({ success: false, error: 'Unauthorized' });
+    if (!checkPermission('admin')) return respond({ success: false, error: 'Unauthorized' });
     const users = getAllUsers();
-    return _json({ success: true, users: users });
+    return respond({ success: true, users: users });
   } catch (err) {
-    return _json({ success: false, error: err.message });
+    return respond({ success: false, error: err.message });
   }
 }
 
 function getUserByEmailHandler(e) {
   try {
     const email = e.parameter?.email;
-    if (!email) return _json({ success: false, error: 'Email required' });
+    if (!email) return respond({ success: false, error: 'Email required' });
     const user = getUserByEmail(email);
-    if (!user) return _json({ success: false, error: 'User not found' });
-    return _json({ success: true, user: user });
+    if (!user) return respond({ success: false, error: 'User not found' });
+    return respond({ success: true, user: user });
   } catch (err) {
-    return _json({ success: false, error: err.message });
+    return respond({ success: false, error: err.message });
   }
 }
 
@@ -1256,9 +1279,9 @@ function createUserHandler(e) {
   try {
     const userData = JSON.parse(e.parameter?.data || '{}');
     const result = createUser(userData);
-    return _json(result);
+    return respond(result);
   } catch (err) {
-    return _json({ success: false, error: err.message });
+    return respond({ success: false, error: err.message });
   }
 }
 
@@ -1266,9 +1289,9 @@ function updateUserHandler(e) {
   try {
     const userData = JSON.parse(e.parameter?.data || '{}');
     const result = updateUser(userData);
-    return _json(result);
+    return respond(result);
   } catch (err) {
-    return _json({ success: false, error: err.message });
+    return respond({ success: false, error: err.message });
   }
 }
 
@@ -1276,18 +1299,18 @@ function deactivateUserHandler(e) {
   try {
     const email = e.parameter?.email;
     const result = deactivateUser(email);
-    return _json(result);
+    return respond(result);
   } catch (err) {
-    return _json({ success: false, error: err.message });
+    return respond({ success: false, error: err.message });
   }
 }
 
 function getAllCompaniesHandler(e) {
   try {
     const companies = getAllCompanies();
-    return _json({ success: true, companies: companies });
+    return respond({ success: true, companies: companies });
   } catch (err) {
-    return _json({ success: false, error: err.message });
+    return respond({ success: false, error: err.message });
   }
 }
 
@@ -1295,10 +1318,10 @@ function getCompanyByIdHandler(e) {
   try {
     const companyId = e.parameter?.companyId;
     const company = getCompanyById(companyId);
-    if (!company) return _json({ success: false, error: 'Company not found' });
-    return _json({ success: true, company: company });
+    if (!company) return respond({ success: false, error: 'Company not found' });
+    return respond({ success: true, company: company });
   } catch (err) {
-    return _json({ success: false, error: err.message });
+    return respond({ success: false, error: err.message });
   }
 }
 
@@ -1306,9 +1329,9 @@ function createCompanyHandler(e) {
   try {
     const companyData = JSON.parse(e.parameter?.data || '{}');
     const result = createCompany(companyData);
-    return _json(result);
+    return respond(result);
   } catch (err) {
-    return _json({ success: false, error: err.message });
+    return respond({ success: false, error: err.message });
   }
 }
 
@@ -1316,9 +1339,9 @@ function updateCompanyHandler(e) {
   try {
     const companyData = JSON.parse(e.parameter?.data || '{}');
     const result = updateCompany(companyData);
-    return _json(result);
+    return respond(result);
   } catch (err) {
-    return _json({ success: false, error: err.message });
+    return respond({ success: false, error: err.message });
   }
 }
 
@@ -1326,18 +1349,18 @@ function deactivateCompanyHandler(e) {
   try {
     const companyId = e.parameter?.companyId;
     const result = deactivateCompany(companyId);
-    return _json(result);
+    return respond(result);
   } catch (err) {
-    return _json({ success: false, error: err.message });
+    return respond({ success: false, error: err.message });
   }
 }
 
 function getAllDepartmentsHandler(e) {
   try {
     const departments = getAllDepartments();
-    return _json({ success: true, departments: departments });
+    return respond({ success: true, departments: departments });
   } catch (err) {
-    return _json({ success: false, error: err.message });
+    return respond({ success: false, error: err.message });
   }
 }
 
@@ -1345,10 +1368,10 @@ function getDepartmentByIdHandler(e) {
   try {
     const deptId = e.parameter?.deptId;
     const dept = getDepartmentById(deptId);
-    if (!dept) return _json({ success: false, error: 'Department not found' });
-    return _json({ success: true, department: dept });
+    if (!dept) return respond({ success: false, error: 'Department not found' });
+    return respond({ success: true, department: dept });
   } catch (err) {
-    return _json({ success: false, error: err.message });
+    return respond({ success: false, error: err.message });
   }
 }
 
@@ -1356,9 +1379,9 @@ function createDepartmentHandler(e) {
   try {
     const deptData = JSON.parse(e.parameter?.data || '{}');
     const result = createDepartment(deptData);
-    return _json(result);
+    return respond(result);
   } catch (err) {
-    return _json({ success: false, error: err.message });
+    return respond({ success: false, error: err.message });
   }
 }
 
@@ -1366,9 +1389,9 @@ function updateDepartmentHandler(e) {
   try {
     const deptData = JSON.parse(e.parameter?.data || '{}');
     const result = updateDepartment(deptData);
-    return _json(result);
+    return respond(result);
   } catch (err) {
-    return _json({ success: false, error: err.message });
+    return respond({ success: false, error: err.message });
   }
 }
 
@@ -1376,9 +1399,9 @@ function deactivateDepartmentHandler(e) {
   try {
     const deptId = e.parameter?.deptId;
     const result = deactivateDepartment(deptId);
-    return _json(result);
+    return respond(result);
   } catch (err) {
-    return _json({ success: false, error: err.message });
+    return respond({ success: false, error: err.message });
   }
 }
 
@@ -1386,8 +1409,8 @@ function getDepartmentsByCompanyHandler(e) {
   try {
     const companyId = e.parameter?.companyId;
     const departments = getDepartmentsByCompany(companyId);
-    return _json({ success: true, departments: departments });
+    return respond({ success: true, departments: departments });
   } catch (err) {
-    return _json({ success: false, error: err.message });
+    return respond({ success: false, error: err.message });
   }
 }

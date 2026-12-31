@@ -3,6 +3,11 @@
    Mobile-first, responsive, functional
    ============================================================ */
 
+// library url :
+// https://script.google.com/macros/library/d/1RZp6sMLUWCeJd2l36ItcDxLj0NY_nL11qYNtPE6mTy81rhQbRGn6aeU2/2
+
+
+  //web url  
 // Backend URL — replace with your deployed Apps Script web app URL
 const BACKEND_URL = 'https://script.google.com/macros/s/AKfycbxk2TGlvhp3Q06vhAEYBT9oIyYeOgi5k8brnH1vklZdkfVwoJgyFmg4reRvQE7aY8kleA/exec';
 
@@ -44,26 +49,36 @@ const App = (function () {
     return s;
   }
 
-  // ---------- Backend calls ----------
-  async function api(action, params = {}, method = 'GET') {
-    const url = new URL(BACKEND_URL);
-    url.searchParams.set('action', action);
-    Object.keys(params).forEach(k => {
-      if (params[k] !== undefined && params[k] !== null) url.searchParams.set(k, params[k]);
+  // ---------- Backend calls (JSONP — works cross-origin against Apps Script) ----------
+  function api(action, params = {}) {
+    return new Promise((resolve) => {
+      const callbackName = '_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+      const url = new URL(BACKEND_URL);
+      url.searchParams.set('action', action);
+      url.searchParams.set('callback', callbackName);
+      Object.keys(params).forEach(k => {
+        if (params[k] !== undefined && params[k] !== null) url.searchParams.set(k, params[k]);
+      });
+
+      let settled = false;
+      const finish = (data) => {
+        if (settled) return;
+        settled = true;
+        try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+        clearTimeout(timer);
+        resolve(data || { success: false, error: 'No response from server' });
+      };
+
+      window[callbackName] = (data) => finish(data);
+
+      const script = document.createElement('script');
+      script.src = url.toString();
+      script.onerror = () => finish({ success: false, error: 'Network error loading Apps Script' });
+      document.head.appendChild(script);
+
+      const timer = setTimeout(() => finish({ success: false, error: 'Request timed out' }), 20000);
     });
-    try {
-      const res = await fetch(url.toString(), { method, mode: 'cors', credentials: 'omit', redirect: 'follow' });
-      const text = await res.text();
-      let data;
-      try { data = JSON.parse(text); } catch (e) { data = { success: false, error: text || 'Invalid server response' }; }
-      if (!res.ok && !data.success) {
-        data.error = data.error || ('HTTP ' + res.status);
-      }
-      return data;
-    } catch (err) {
-      console.error('API error:', err);
-      return { success: false, error: err.message };
-    }
   }
 
   // ---------- Toast notifications ----------
